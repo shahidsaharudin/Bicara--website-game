@@ -6,8 +6,10 @@
  * kedudukan `absolute` dalam PERATUS (%) supaya kekal tepat pada ciri peta
  * walaupun saiz skrin berubah.
  *
- * ▸ Untuk mengubah kedudukan pin: edit nilai `x` (left %) dan `y` (top %)
- *   dalam array `STESEN_PETA` di bawah.
+ * ▸ Untuk mengubah kedudukan pin: edit nilai `x` (tengah %, dari kiri) dan
+ *   `y` (tengah %, dari atas) dalam array `STESEN_PETA` di bawah.
+ *   Nota: kad menggunakan `-translate-x-1/2 -translate-y-1/2`, jadi (x, y)
+ *   ialah PUSAT kad, bukan penjuru kiri atas.
  * ▸ Jika anda ganti imej latar, kemas kini `NISBAH_PETA` (lebar / tinggi).
  */
 import { Compass, Lock, LogOut, MessageSquareText, Play, Star, Trophy } from 'lucide-react';
@@ -26,9 +28,9 @@ export interface StesenPeta {
   tajuk: string;
   subtajuk: string;
   status: StatusStesen;
-  /** Kedudukan kad pada peta — PERATUS (%) dari kiri */
+  /** Kedudukan PUSAT kad pada peta — PERATUS (%) dari kiri */
   x: number;
-  /** Kedudukan kad pada peta — PERATUS (%) dari atas */
+  /** Kedudukan PUSAT kad pada peta — PERATUS (%) dari atas */
   y: number;
   jenis: 'bandar' | 'tema' | 'istana';
   /** Untuk navigasi ke tema berkaitan (cth: 'tema-1') */
@@ -38,7 +40,7 @@ export interface StesenPeta {
 /** Nisbah imej latar island-map-v3.jpg (1024 × 434 — panorama skrin lebar). */
 export const NISBAH_PETA = 1024 / 434;
 
-/** ====== DATA STESEN (dipusatkan mengikut mercu tanda peta panorama baharu) ====== */
+/** ====== DATA STESEN (dijajarkan tepat dengan mercu tanda peta panorama) ====== */
 export const STESEN_PETA: StesenPeta[] = [
   {
     id: 't1',
@@ -46,7 +48,7 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Kesihatan & Kebersihan',
     subtajuk: '▶  SEDANG AKTIF',
     status: 'aktif',
-    x: 34,
+    x: 24,
     y: 34,
     jenis: 'tema',
     temaId: 'tema-1',
@@ -57,8 +59,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Jati Diri, Perpaduan & Kewarganegaraan',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 52,
-    y: 23,
+    x: 57,
+    y: 13,
     jenis: 'tema',
     temaId: 'tema-2',
   },
@@ -68,8 +70,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Budaya, Warisan & Pelancongan',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 68,
-    y: 30,
+    x: 80,
+    y: 15,
     jenis: 'tema',
     temaId: 'tema-3',
   },
@@ -79,8 +81,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Alam Sekitar & Kelestarian',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 70,
-    y: 52,
+    x: 83,
+    y: 54,
     jenis: 'tema',
     temaId: 'tema-4',
   },
@@ -90,8 +92,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Ekonomi & Keusahawanan',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 62,
-    y: 72,
+    x: 66,
+    y: 79,
     jenis: 'tema',
     temaId: 'tema-5',
   },
@@ -101,8 +103,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Pendidikan & Kerjaya',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 36,
-    y: 72,
+    x: 40,
+    y: 79,
     jenis: 'tema',
     temaId: 'tema-6',
   },
@@ -112,8 +114,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Latihan Percubaan',
     subtajuk: 'Uji Mikrofon',
     status: 'terbuka',
-    x: 32,
-    y: 52,
+    x: 19,
+    y: 59,
     jenis: 'bandar',
   },
   {
@@ -122,8 +124,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Istana Juara',
     subtajuk: 'Kumpul 6 Tema • Sijil',
     status: 'terkunci',
-    x: 50,
-    y: 53,
+    x: 56,
+    y: 57,
     jenis: 'istana',
   },
 ];
