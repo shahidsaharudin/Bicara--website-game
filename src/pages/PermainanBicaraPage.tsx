@@ -86,11 +86,33 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
     return () => soundManager.setPageMuted(false);
   }, []);
 
-  // Simpan URL rakaman audio bagi langkah aktif apabila tersedia
+  // Simpan rakaman suara sebagai Data URL supaya kekal boleh dimainkan oleh guru di Dashboard Cikgu
   useEffect(() => {
-    if (v.audioUrl) {
-      setAudioPerLangkah((prev) => ({ ...prev, [langkahAktif]: v.audioUrl ?? undefined }));
-    }
+    const url = v.audioUrl;
+    if (!url) return;
+    let aktif = true;
+    void (async () => {
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (!aktif || typeof reader.result !== 'string') return;
+          // Had keselamatan ~450 KB setiap langkah
+          if (reader.result.length <= 600_000) {
+            setAudioPerLangkah((prev) => ({ ...prev, [langkahAktif]: reader.result as string }));
+          } else {
+            setAudioPerLangkah((prev) => ({ ...prev, [langkahAktif]: url }));
+          }
+        };
+        reader.readAsDataURL(blob);
+      } catch {
+        if (aktif) setAudioPerLangkah((prev) => ({ ...prev, [langkahAktif]: url }));
+      }
+    })();
+    return () => {
+      aktif = false;
+    };
   }, [v.audioUrl, langkahAktif]);
 
   const langkahSelesai = useMemo(
@@ -205,13 +227,16 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
           pecahan: hasil.pecahan,
           markahKuiz: kuizMarkah[soalan.id],
           transkripLangkah,
+          audioLangkah: Object.fromEntries(
+            Object.entries(audioPerLangkah).filter(([, u]) => typeof u === 'string' && u.startsWith('data:')),
+          ) as Partial<Record<BicaraStepKey, string>>,
         });
       }
     }
     if (hasil.bintang >= 2) {
       void confetti({ particleCount: 150, spread: 90, origin: { y: 0.65 } });
     }
-  }, [aras, isi, kendiri, kuizMarkah, langkahAktif, modKendiri, modPercubaan, pelajar, percubaan, simpanPercubaan, simpanRekodBertutur, soalan, tema, tetapkanBintang, transkripPenuh, v]);
+  }, [aras, audioPerLangkah, isi, kendiri, kuizMarkah, langkahAktif, modKendiri, modPercubaan, pelajar, percubaan, simpanPercubaan, simpanRekodBertutur, soalan, tema, tetapkanBintang, transkripPenuh, v]);
 
   const mainCalonSeterusnya = useCallback(async () => {
     if (!soalan || modSkrip !== 'kata-kunci') return;

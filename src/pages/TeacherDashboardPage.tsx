@@ -23,10 +23,12 @@ import {
   Star,
   Trophy,
   Users,
+  Volume2,
 } from 'lucide-react';
 import { useTeacherStore } from '@/store/useTeacherStore';
 import { LeaderboardModal } from '@/components/common/LeaderboardModal';
 import { formulaByKod, URUTAN_LANGKAH } from '@/data/bicaraData';
+import { speakCalon } from '@/engines/voice/ttsSimulator';
 import { cn } from '@/lib/cn';
 import type { RekodUjianBertutur } from '@/types/bicara';
 
@@ -544,6 +546,7 @@ export function TeacherDashboardPage() {
                     {URUTAN_LANGKAH.map((kod) => {
                       const info = formulaByKod[kod];
                       const teks = rekodAktif.transkripLangkah[kod];
+                      const audioSrc = rekodAktif.audioLangkah?.[kod];
                       return (
                         <div
                           key={kod}
@@ -556,15 +559,35 @@ export function TeacherDashboardPage() {
                             {info?.huruf ?? kod}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="text-[11px] font-extrabold text-ink-soft">
-                              {info?.nama ?? kod}
-                            </p>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="text-[11px] font-extrabold text-ink-soft">
+                                {info?.nama ?? kod}
+                              </p>
+                              {teks && !audioSrc && (
+                                <button
+                                  type="button"
+                                  onClick={() => void speakCalon('Calon A', teks)}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-parchment-border bg-parchment px-2 py-0.5 text-[10px] font-bold text-royal transition hover:bg-gold/25"
+                                  title="Dengar bacaan teks (TTS)"
+                                >
+                                  <Volume2 size={11} /> Dengar (TTS)
+                                </button>
+                              )}
+                            </div>
                             {teks ? (
                               <p className="mt-0.5 text-xs leading-relaxed text-ink">{teks}</p>
                             ) : (
                               <p className="mt-0.5 text-xs italic text-slate-400">
                                 (Tiada rakaman transkrip bagi langkah ini)
                               </p>
+                            )}
+                            {audioSrc && (
+                              <div className="mt-2 rounded-lg border border-parchment-border bg-parchment/60 p-2">
+                                <p className="mb-1 flex items-center gap-1 text-[10px] font-extrabold text-royal">
+                                  <Mic size={11} className="text-adventure" /> Rakaman Suara Murid:
+                                </p>
+                                <audio controls src={audioSrc} className="h-8 w-full max-w-md" />
+                              </div>
                             )}
                           </div>
                         </div>

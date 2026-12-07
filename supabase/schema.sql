@@ -40,6 +40,7 @@ create table if not exists public.speaking_submissions (
   pecahan jsonb not null default '{}'::jsonb,
   markah_kuiz smallint,
   transkrip_langkah jsonb not null default '{}'::jsonb,
+  audio_langkah jsonb not null default '{}'::jsonb,
   ulasan_cikgu text,
   nama_cikgu text,
   tarikh_ulasan timestamptz,

@@ -66,6 +66,7 @@ interface SimpanRekodInput {
   pecahan: PecahanMarkah;
   markahKuiz?: number;
   transkripLangkah: Partial<Record<BicaraStepKey, string>>;
+  audioLangkah?: Partial<Record<BicaraStepKey, string>>;
 }
 
 interface SimpanKuizInput {

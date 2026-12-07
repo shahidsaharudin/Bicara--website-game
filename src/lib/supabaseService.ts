@@ -45,6 +45,7 @@ interface BarisRekodDb {
   pecahan: PecahanMarkah;
   markah_kuiz: number | null;
   transkrip_langkah: Partial<Record<BicaraStepKey, string>>;
+  audio_langkah?: Partial<Record<BicaraStepKey, string>> | null;
   ulasan_cikgu: string | null;
   nama_cikgu: string | null;
   tarikh_ulasan: string | null;
@@ -80,6 +81,7 @@ function petaBarisKeRekod(row: BarisRekodDb): RekodUjianBertutur {
     pecahan: row.pecahan ?? { struktur: 0, wacana: 0, isi: 0, kelancaran: 0 },
     markahKuiz: row.markah_kuiz ?? undefined,
     transkripLangkah: row.transkrip_langkah ?? {},
+    audioLangkah: row.audio_langkah ?? {},
     maklumBalasCikgu: row.ulasan_cikgu
       ? {
         ulasan: row.ulasan_cikgu,
@@ -324,10 +326,10 @@ export async function simpanKemajuanSupabase(
 
   const hasil = sediaAda
     ? await supabase
-        .from('student_progress')
-        .update(baris)
-        .eq('user_id', userId)
-        .eq('soalan_id', soalanId)
+      .from('student_progress')
+      .update(baris)
+      .eq('user_id', userId)
+      .eq('soalan_id', soalanId)
     : await supabase.from('student_progress').insert(baris);
 
   if (hasil.error) {
@@ -396,6 +398,7 @@ export interface InputRekodBertutur {
   pecahan: PecahanMarkah;
   markahKuiz?: number;
   transkripLangkah: Partial<Record<BicaraStepKey, string>>;
+  audioLangkah?: Partial<Record<BicaraStepKey, string>>;
 }
 
 /** Input untuk menyimpan markah Kuiz Interaktif. */
@@ -473,22 +476,32 @@ export async function simpanRekodBertuturSupabase(
   const kuizGabung = input.markahKuiz ?? sediaAda?.markah_kuiz ?? null;
 
   if (sediaAda?.id) {
-    const { data, error } = await supabase
+    const muatanKemaskini = {
+      user_id: uid,
+      nama_murid: input.namaMurid,
+      kelas: input.kelas,
+      markah_akhir: input.markahAkhir,
+      bintang: input.bintang,
+      gelaran: input.gelaran,
+      pecahan: input.pecahan,
+      markah_kuiz: kuizGabung,
+      transkrip_langkah: input.transkripLangkah,
+    };
+    let { data, error } = await supabase
       .from('speaking_submissions')
-      .update({
-        user_id: uid,
-        nama_murid: input.namaMurid,
-        kelas: input.kelas,
-        markah_akhir: input.markahAkhir,
-        bintang: input.bintang,
-        gelaran: input.gelaran,
-        pecahan: input.pecahan,
-        markah_kuiz: kuizGabung,
-        transkrip_langkah: input.transkripLangkah,
-      })
+      .update({ ...muatanKemaskini, audio_langkah: input.audioLangkah ?? {} })
       .eq('id', sediaAda.id)
       .select('*')
       .single();
+
+    if (error && error.message.toLowerCase().includes('audio_langkah')) {
+      ({ data, error } = await supabase
+        .from('speaking_submissions')
+        .update(muatanKemaskini)
+        .eq('id', sediaAda.id)
+        .select('*')
+        .single());
+    }
 
     if (error || !data) {
       const ralat = error?.message ?? 'Kemas kini rekod gagal.';
@@ -498,25 +511,34 @@ export async function simpanRekodBertuturSupabase(
     return { rekod: petaBarisKeRekod(data as BarisRekodDb) };
   }
 
-  const { data, error } = await supabase
+  const muatanBaharu = {
+    user_id: uid,
+    nama_murid: input.namaMurid,
+    kelas: input.kelas,
+    emel_murid: input.emelMurid,
+    tema_kod: input.temaKod,
+    tajuk_soalan: input.tajukSoalan,
+    soalan_id: input.soalanId,
+    markah_akhir: input.markahAkhir,
+    bintang: input.bintang,
+    gelaran: input.gelaran,
+    pecahan: input.pecahan,
+    markah_kuiz: kuizGabung,
+    transkrip_langkah: input.transkripLangkah,
+  };
+  let { data, error } = await supabase
     .from('speaking_submissions')
-    .insert({
-      user_id: uid,
-      nama_murid: input.namaMurid,
-      kelas: input.kelas,
-      emel_murid: input.emelMurid,
-      tema_kod: input.temaKod,
-      tajuk_soalan: input.tajukSoalan,
-      soalan_id: input.soalanId,
-      markah_akhir: input.markahAkhir,
-      bintang: input.bintang,
-      gelaran: input.gelaran,
-      pecahan: input.pecahan,
-      markah_kuiz: kuizGabung,
-      transkrip_langkah: input.transkripLangkah,
-    })
+    .insert({ ...muatanBaharu, audio_langkah: input.audioLangkah ?? {} })
     .select('*')
     .single();
+
+  if (error && error.message.toLowerCase().includes('audio_langkah')) {
+    ({ data, error } = await supabase
+      .from('speaking_submissions')
+      .insert(muatanBaharu)
+      .select('*')
+      .single());
+  }
 
   if (error || !data) {
     const ralat = error?.message ?? 'Simpan rekod gagal.';

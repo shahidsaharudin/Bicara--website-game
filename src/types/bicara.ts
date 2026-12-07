@@ -155,6 +155,7 @@ export interface RekodUjianBertutur {
   pecahan: PecahanMarkah;
   markahKuiz?: number;
   transkripLangkah: Partial<Record<BicaraStepKey, string>>;
+  audioLangkah?: Partial<Record<BicaraStepKey, string>>;
   maklumBalasCikgu?: MaklumBalasCikgu;
 }
 
