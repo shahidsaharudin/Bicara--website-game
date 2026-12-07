@@ -171,7 +171,7 @@ export function AuthPage() {
         </div>
 
         <div className="mt-8 overflow-hidden rounded-2xl border border-white/20 shadow-2xl">
-          <img src="/island-map-v2.jpg" alt="Pratonton Peta Pulau BICARA" className="w-full object-cover" />
+          <img src="/island-map-v3.jpg" alt="Pratonton Peta Pulau BICARA" className="w-full object-cover" />
         </div>
       </div>
 

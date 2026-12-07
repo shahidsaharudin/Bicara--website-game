@@ -35,10 +35,10 @@ export interface StesenPeta {
   temaId?: string;
 }
 
-/** Nisbah imej latar island-map.jpg (1024 × 571 — skrin lebar 16:9). */
-export const NISBAH_PETA = 1024 / 571;
+/** Nisbah imej latar island-map-v3.jpg (1024 × 434 — panorama skrin lebar). */
+export const NISBAH_PETA = 1024 / 434;
 
-/** ====== DATA STESEN (dipusatkan mengikut mercu tanda peta baharu) ====== */
+/** ====== DATA STESEN (dipusatkan mengikut mercu tanda peta panorama baharu) ====== */
 export const STESEN_PETA: StesenPeta[] = [
   {
     id: 't1',
@@ -46,8 +46,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Kesihatan & Kebersihan',
     subtajuk: '▶  SEDANG AKTIF',
     status: 'aktif',
-    x: 20,
-    y: 28,
+    x: 34,
+    y: 31,
     jenis: 'tema',
     temaId: 'tema-1',
   },
@@ -57,8 +57,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Jati Diri, Perpaduan & Kewarganegaraan',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 49,
-    y: 18,
+    x: 51,
+    y: 24,
     jenis: 'tema',
     temaId: 'tema-2',
   },
@@ -68,8 +68,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Budaya, Warisan & Pelancongan',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 79,
-    y: 27,
+    x: 68,
+    y: 30,
     jenis: 'tema',
     temaId: 'tema-3',
   },
@@ -79,8 +79,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Alam Sekitar & Kelestarian',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 81,
-    y: 58,
+    x: 70,
+    y: 50,
     jenis: 'tema',
     temaId: 'tema-4',
   },
@@ -90,8 +90,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Ekonomi & Keusahawanan',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 72,
-    y: 84,
+    x: 63,
+    y: 70,
     jenis: 'tema',
     temaId: 'tema-5',
   },
@@ -101,8 +101,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Pendidikan & Kerjaya',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 21,
-    y: 83,
+    x: 37,
+    y: 70,
     jenis: 'tema',
     temaId: 'tema-6',
   },
@@ -112,8 +112,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Latihan Percubaan',
     subtajuk: 'Uji Mikrofon',
     status: 'terbuka',
-    x: 17,
-    y: 53,
+    x: 32,
+    y: 50,
     jenis: 'bandar',
   },
   {
@@ -123,7 +123,7 @@ export const STESEN_PETA: StesenPeta[] = [
     subtajuk: 'Kumpul 6 Tema • Sijil',
     status: 'terkunci',
     x: 50,
-    y: 52,
+    y: 51,
     jenis: 'istana',
   },
 ];
@@ -199,7 +199,7 @@ export function PetaBicaraDashboard({
   stesen = STESEN_PETA,
   pelajar = PELAJAR_CONTOH,
   kemajuan = KEMAJUAN_CONTOH,
-  imejLatar = '/island-map-v2.jpg',
+  imejLatar = '/island-map-v3.jpg',
   onPilihStesen,
   onKeluar,
   bilFeedbackBelumBaca = 0,
@@ -233,12 +233,12 @@ export function PetaBicaraDashboard({
         className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-55 blur-2xl"
       />
 
-      {/* Pentas peta 16:9 penuh skrin mengekalkan ketepatan kedudukan pin */}
+      {/* Pentas peta panorama penuh skrin (cover) mengekalkan ketepatan kedudukan pin */}
       <div
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
         style={{
-          width: `min(100vw, ${(NISBAH_PETA * 100).toFixed(2)}vh)`,
-          height: `min(100vh, ${(100 / NISBAH_PETA).toFixed(2)}vw)`,
+          width: `max(100vw, ${(NISBAH_PETA * 100).toFixed(2)}vh)`,
+          height: `max(100vh, ${(100 / NISBAH_PETA).toFixed(2)}vw)`,
         }}
       >
         {/* 1. Latar belakang peta pulau 16:9 */}

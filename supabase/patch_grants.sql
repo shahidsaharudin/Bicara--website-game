@@ -8,7 +8,7 @@
 -- Kesan sebelum pembetulan:
 --   • Ujian Bertutur & Kuiz murid TIDAK dapat dihantar (insert ditolak)
 --   • Dashboard Cikgu menunjukkan "Belum ada rekod"
---   • Kemajuan bintang/kuiz tidak tersimpan ke pelayan
+--   • Kemajuaan bintang/kuiz tidak tersimpan ke pelayan
 --
 -- CARA JALAN: Supabase Dashboard -> SQL Editor -> tampal -> Run
 -- ============================================================
@@ -34,6 +34,18 @@ grant all on public.speaking_submissions to service_role;
 alter table public.profiles enable row level security;
 alter table public.student_progress enable row level security;
 alter table public.speaking_submissions enable row level security;
+
+-- 7. Segerakkan semua akaun sedia ada dalam auth.users ke public.profiles
+--    (jika ada murid/cikgu mendaftar sebelum kebenaran jadual dibetulkan)
+insert into public.profiles (id, peranan, nama, kelas_atau_sekolah, emel)
+select
+  u.id,
+  coalesce(u.raw_user_meta_data->>'peranan', 'murid'),
+  coalesce(u.raw_user_meta_data->>'nama', split_part(u.email, '@', 1), 'Pengguna'),
+  coalesce(u.raw_user_meta_data->>'kelas_atau_sekolah', '4 Bestari'),
+  coalesce(u.email, '')
+from auth.users u
+on conflict (id) do nothing;
 
 -- ============================================================
 -- PENGESAHAN — jalankan selepas skrip di atas.
