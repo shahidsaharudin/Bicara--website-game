@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
   Award,
   BookOpenCheck,
   CheckCircle2,
@@ -45,6 +46,8 @@ export function TeacherDashboardPage() {
   const senaraiMurid = useTeacherStore((s) => s.senaraiMurid);
   const rekodBertutur = useTeacherStore((s) => s.rekodBertutur);
   const sedangMuat = useTeacherStore((s) => s.sedangMuat);
+  const ralatSimpan = useTeacherStore((s) => s.ralatSimpan);
+  const bilanganTertunda = useTeacherStore((s) => s.bilanganTertunda);
   const logKeluarCikgu = useTeacherStore((s) => s.logKeluarCikgu);
   const muatRekodDariSupabase = useTeacherStore((s) => s.muatRekodDariSupabase);
   const hantarMaklumBalas = useTeacherStore((s) => s.hantarMaklumBalas);
@@ -188,6 +191,32 @@ export function TeacherDashboardPage() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+        {/* Notis ralat simpanan / rekod tertunda */}
+        {(ralatSimpan || bilanganTertunda > 0) && (
+          <div className="mb-4 flex flex-wrap items-start gap-3 rounded-2xl border-2 border-[#F5B727] bg-[#FFF7E0] p-3.5 text-[#7A4A00]">
+            <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+            <div className="flex-1 text-xs font-semibold leading-relaxed">
+              <p className="font-extrabold">
+                {bilanganTertunda > 0
+                  ? `${bilanganTertunda} rekod murid masih menunggu untuk dihantar ke pelayan.`
+                  : 'Simpanan rekod murid tidak berjaya sepenuhnya.'}
+              </p>
+              <p className="mt-0.5 font-medium">
+                {ralatSimpan ??
+                  'Rekod disimpan setempat dan akan dihantar secara automatik apabila sambungan pulih. Klik “Muat Semula” untuk cuba sekarang.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void muatRekodDariSupabase()}
+              disabled={sedangMuat}
+              className="rounded-xl border border-[#C98A00] bg-[#F5B727] px-3 py-1.5 text-xs font-extrabold text-[#3A2412] disabled:opacity-50"
+            >
+              Hantar Semula
+            </button>
+          </div>
+        )}
+
         {/* 4 Kad Statistik Utama */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[

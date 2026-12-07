@@ -135,7 +135,7 @@ export function AuthPage() {
       if (res.ralat || !res.profil) {
         setRalat(
           res.ralat ??
-            'Kata laluan salah atau akaun ini belum didaftarkan. Sila semak kata laluan anda atau klik "Daftar di sini".',
+          'Kata laluan salah atau akaun ini belum didaftarkan. Sila semak kata laluan anda atau klik "Daftar di sini".',
         );
         return;
       }
@@ -171,7 +171,7 @@ export function AuthPage() {
         </div>
 
         <div className="mt-8 overflow-hidden rounded-2xl border border-white/20 shadow-2xl">
-          <img src="/island-map.jpg" alt="Pratonton Peta Pulau BICARA" className="w-full object-cover" />
+          <img src="/island-map-v2.jpg" alt="Pratonton Peta Pulau BICARA" className="w-full object-cover" />
         </div>
       </div>
 

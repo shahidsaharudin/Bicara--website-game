@@ -199,7 +199,7 @@ export function PetaBicaraDashboard({
   stesen = STESEN_PETA,
   pelajar = PELAJAR_CONTOH,
   kemajuan = KEMAJUAN_CONTOH,
-  imejLatar = '/island-map.jpg',
+  imejLatar = '/island-map-v2.jpg',
   onPilihStesen,
   onKeluar,
   bilFeedbackBelumBaca = 0,

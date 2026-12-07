@@ -3,6 +3,7 @@
  * penghantaran Ujian Bertutur murid, serta maklum balas cikgu yang disegerakkan terus ke Supabase.
  */
 import { create } from 'zustand';
+import { bilanganOutbox, selakOutbox, tambahOutbox } from '@/lib/outboxRekod';
 import {
   hantarMaklumBalasSupabase,
   logKeluarSupabase,
@@ -29,6 +30,26 @@ function formatTarikhKini(): string {
   const h = String(d.getHours()).padStart(2, '0');
   const min = String(d.getMinutes()).padStart(2, '0');
   return `${y}-${m}-${day} ${h}:${min}`;
+}
+
+/** Bina objek rekod tempatan (paparan segera) apabila simpanan Supabase gagal. */
+function ciptaRekodTempatan(input: SimpanRekodInput): RekodUjianBertutur {
+  return {
+    id: `tempatan-${Date.now()}`,
+    namaMurid: input.namaMurid,
+    kelas: input.kelas,
+    emelMurid: input.emelMurid,
+    temaKod: input.temaKod,
+    tajukSoalan: input.tajukSoalan,
+    soalanId: input.soalanId,
+    tarikh: formatTarikhKini(),
+    markahAkhir: input.markahAkhir,
+    bintang: input.bintang,
+    gelaran: input.gelaran,
+    pecahan: input.pecahan,
+    markahKuiz: input.markahKuiz,
+    transkripLangkah: input.transkripLangkah,
+  };
 }
 
 interface SimpanRekodInput {
@@ -63,6 +84,10 @@ interface TeacherState {
   senaraiMurid: MuridBerdaftar[];
   rekodBertutur: RekodUjianBertutur[];
   sedangMuat: boolean;
+  /** Mesej ralat terkini semasa menyimpan rekod murid (null = tiada ralat). */
+  ralatSimpan: string | null;
+  /** Bilangan rekod yang tersimpan setempat & menunggu dihantar ke Supabase. */
+  bilanganTertunda: number;
   logMasukCikgu: (profil: CikguProfile) => void;
   logKeluarCikgu: () => void;
   muatRekodDariSupabase: () => Promise<void>;
@@ -77,6 +102,8 @@ export const useTeacherStore = create<TeacherState>()((set) => ({
   senaraiMurid: [],
   rekodBertutur: [],
   sedangMuat: false,
+  ralatSimpan: null,
+  bilanganTertunda: 0,
 
   logMasukCikgu: (profil) => set({ cikgu: profil }),
 
@@ -87,54 +114,58 @@ export const useTeacherStore = create<TeacherState>()((set) => ({
 
   muatRekodDariSupabase: async () => {
     set({ sedangMuat: true });
+    // Cuba hantar dahulu sebarang rekod yang tertunda sebelum memuat data terbaharu
+    try {
+      await selakOutbox();
+    } catch {
+      /* abaikan — akan dicuba lagi kemudian */
+    }
     const [rekod, murid] = await Promise.all([
       muatSemuaRekodBertuturSupabase(),
       muatSenaraiMuridSupabase(),
     ]);
-    set({ rekodBertutur: rekod, senaraiMurid: murid, sedangMuat: false });
+    set({
+      rekodBertutur: rekod,
+      senaraiMurid: murid,
+      sedangMuat: false,
+      bilanganTertunda: bilanganOutbox(),
+    });
   },
 
   simpanRekodBertutur: async (input) => {
-    const tersimpan = await simpanRekodBertuturSupabase(input.userId ?? null, input);
-    if (tersimpan) {
+    const { userId, ...data } = input;
+    const { rekod, ralat } = await simpanRekodBertuturSupabase(userId ?? null, data);
+    if (rekod) {
       set((state) => ({
-        rekodBertutur: [
-          tersimpan,
-          ...state.rekodBertutur.filter((r) => r.id !== tersimpan.id),
-        ],
+        rekodBertutur: [rekod, ...state.rekodBertutur.filter((r) => r.id !== rekod.id)],
+        ralatSimpan: null,
       }));
       return;
     }
-    // Fallback memori sementara jika rangkaian terganggu
-    const tempatan: RekodUjianBertutur = {
-      id: `rekod-${Date.now()}`,
-      namaMurid: input.namaMurid,
-      kelas: input.kelas,
-      emelMurid: input.emelMurid,
-      temaKod: input.temaKod,
-      tajukSoalan: input.tajukSoalan,
-      soalanId: input.soalanId,
-      tarikh: formatTarikhKini(),
-      markahAkhir: input.markahAkhir,
-      bintang: input.bintang,
-      gelaran: input.gelaran,
-      pecahan: input.pecahan,
-      markahKuiz: input.markahKuiz,
-      transkripLangkah: input.transkripLangkah,
-    };
-    set((state) => ({ rekodBertutur: [tempatan, ...state.rekodBertutur] }));
+    // Simpan setempat supaya rekod TIDAK hilang & dihantar kemudian
+    tambahOutbox({ jenis: 'bertutur', userId: userId ?? null, data, dicipta: new Date().toISOString() });
+    set((state) => ({
+      ralatSimpan: ralat ?? 'Rekod disimpan setempat dan akan dihantar semula secara automatik.',
+      bilanganTertunda: bilanganOutbox(),
+      rekodBertutur: [ciptaRekodTempatan(input), ...state.rekodBertutur],
+    }));
   },
 
   simpanRekodKuiz: async (input) => {
-    const tersimpan = await simpanMarkahKuizKeRekodSupabase(input.userId ?? null, input);
-    if (tersimpan) {
+    const { userId, ...data } = input;
+    const { rekod, ralat } = await simpanMarkahKuizKeRekodSupabase(userId ?? null, data);
+    if (rekod) {
       set((state) => ({
-        rekodBertutur: [
-          tersimpan,
-          ...state.rekodBertutur.filter((r) => r.id !== tersimpan.id),
-        ],
+        rekodBertutur: [rekod, ...state.rekodBertutur.filter((r) => r.id !== rekod.id)],
+        ralatSimpan: null,
       }));
+      return;
     }
+    tambahOutbox({ jenis: 'kuiz', userId: userId ?? null, data, dicipta: new Date().toISOString() });
+    set({
+      ralatSimpan: ralat ?? 'Markah kuiz disimpan setempat dan akan dihantar semula secara automatik.',
+      bilanganTertunda: bilanganOutbox(),
+    });
   },
 
   hantarMaklumBalas: async (rekodId, ulasan, namaCikgu) => {

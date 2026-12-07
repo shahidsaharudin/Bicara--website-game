@@ -382,6 +382,71 @@ export async function muatSenaraiMuridSupabase(): Promise<MuridBerdaftar[]> {
    4. Rekod Ujian Bertutur & Maklum Balas (speaking_submissions)
    ============================================================ */
 
+/** Input untuk menyimpan rekod Ujian Bertutur. */
+export interface InputRekodBertutur {
+  namaMurid: string;
+  kelas: string;
+  emelMurid: string;
+  temaKod: string;
+  tajukSoalan: string;
+  soalanId: string;
+  markahAkhir: number;
+  bintang: Bintang;
+  gelaran: string;
+  pecahan: PecahanMarkah;
+  markahKuiz?: number;
+  transkripLangkah: Partial<Record<BicaraStepKey, string>>;
+}
+
+/** Input untuk menyimpan markah Kuiz Interaktif. */
+export interface InputRekodKuiz {
+  namaMurid: string;
+  kelas: string;
+  emelMurid: string;
+  temaKod: string;
+  tajukSoalan: string;
+  soalanId: string;
+  markahKuiz: number;
+}
+
+export interface HasilSimpanRekod {
+  rekod: RekodUjianBertutur | null;
+  /** Mesej ralat jika simpanan gagal (untuk dipaparkan / dijejak). */
+  ralat?: string;
+}
+
+function jejakRalatRekod(label: string, mesej: string): void {
+  console.warn(`[BICARA] Gagal simpan rekod (${label}):`, mesej);
+}
+
+/**
+ * Dapatkan id pengguna yang sedang log masuk.
+ * Penting kerana polisi RLS `insert` memerlukan `auth.uid() = user_id`;
+ * jika `user_id` null, penghantaran murid akan DITOLAK secara senyap.
+ */
+export async function dapatkanUserIdAktif(): Promise<string | null> {
+  const { data } = await supabase.auth.getUser();
+  if (data.user?.id) return data.user.id;
+  const { data: sesi } = await supabase.auth.getSession();
+  return sesi.session?.user?.id ?? null;
+}
+
+/** Cari rekod sedia ada bagi (emel_murid, soalan_id) — elak ralat multiple-rows. */
+async function cariRekodSediaAda(
+  emelMurid: string,
+  soalanId: string,
+): Promise<{ id: string; markah_kuiz: number | null } | null> {
+  const { data } = await supabase
+    .from('speaking_submissions')
+    .select('id, markah_kuiz')
+    .eq('emel_murid', emelMurid)
+    .eq('soalan_id', soalanId)
+    .order('created_at', { ascending: false })
+    .limit(1);
+  if (!data || data.length === 0) return null;
+  return data[0] as { id: string; markah_kuiz: number | null };
+}
+
 export async function muatSemuaRekodBertuturSupabase(): Promise<RekodUjianBertutur[]> {
   const { data, error } = await supabase
     .from('speaking_submissions')
@@ -394,38 +459,24 @@ export async function muatSemuaRekodBertuturSupabase(): Promise<RekodUjianBertut
 
 export async function simpanRekodBertuturSupabase(
   userId: string | null,
-  input: {
-    namaMurid: string;
-    kelas: string;
-    emelMurid: string;
-    temaKod: string;
-    tajukSoalan: string;
-    soalanId: string;
-    markahAkhir: number;
-    bintang: Bintang;
-    gelaran: string;
-    pecahan: PecahanMarkah;
-    markahKuiz?: number;
-    transkripLangkah: Partial<Record<BicaraStepKey, string>>;
-  },
-): Promise<RekodUjianBertutur | null> {
-  // Semak jika rekod untuk (emel_murid, soalan_id) sudah wujud (cth. dari Kuiz Interaktif)
-  const { data: sediaAda } = await supabase
-    .from('speaking_submissions')
-    .select('id, markah_kuiz')
-    .eq('emel_murid', input.emelMurid)
-    .eq('soalan_id', input.soalanId)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  input: InputRekodBertutur,
+): Promise<HasilSimpanRekod> {
+  // Pastikan user_id sah — tanpanya polisi RLS akan menolak insert.
+  const uid = userId ?? (await dapatkanUserIdAktif());
+  if (!uid) {
+    const ralat = 'Sesi log masuk tidak sah. Sila log masuk semula supaya rekod dapat dihantar.';
+    jejakRalatRekod('bertutur', ralat);
+    return { rekod: null, ralat };
+  }
 
-  const kuizGabung = input.markahKuiz ?? (sediaAda?.markah_kuiz as number | null) ?? null;
+  const sediaAda = await cariRekodSediaAda(input.emelMurid, input.soalanId);
+  const kuizGabung = input.markahKuiz ?? sediaAda?.markah_kuiz ?? null;
 
   if (sediaAda?.id) {
     const { data, error } = await supabase
       .from('speaking_submissions')
       .update({
-        user_id: userId,
+        user_id: uid,
         nama_murid: input.namaMurid,
         kelas: input.kelas,
         markah_akhir: input.markahAkhir,
@@ -439,14 +490,18 @@ export async function simpanRekodBertuturSupabase(
       .select('*')
       .single();
 
-    if (error || !data) return null;
-    return petaBarisKeRekod(data as BarisRekodDb);
+    if (error || !data) {
+      const ralat = error?.message ?? 'Kemas kini rekod gagal.';
+      jejakRalatRekod('bertutur/update', ralat);
+      return { rekod: null, ralat };
+    }
+    return { rekod: petaBarisKeRekod(data as BarisRekodDb) };
   }
 
   const { data, error } = await supabase
     .from('speaking_submissions')
     .insert({
-      user_id: userId,
+      user_id: uid,
       nama_murid: input.namaMurid,
       kelas: input.kelas,
       emel_murid: input.emelMurid,
@@ -463,48 +518,47 @@ export async function simpanRekodBertuturSupabase(
     .select('*')
     .single();
 
-  if (error || !data) return null;
-  return petaBarisKeRekod(data as BarisRekodDb);
+  if (error || !data) {
+    const ralat = error?.message ?? 'Simpan rekod gagal.';
+    jejakRalatRekod('bertutur/insert', ralat);
+    return { rekod: null, ralat };
+  }
+  return { rekod: petaBarisKeRekod(data as BarisRekodDb) };
 }
 
 export async function simpanMarkahKuizKeRekodSupabase(
   userId: string | null,
-  input: {
-    namaMurid: string;
-    kelas: string;
-    emelMurid: string;
-    temaKod: string;
-    tajukSoalan: string;
-    soalanId: string;
-    markahKuiz: number;
-  },
-): Promise<RekodUjianBertutur | null> {
-  const { data: sediaAda } = await supabase
-    .from('speaking_submissions')
-    .select('id, markah_kuiz')
-    .eq('emel_murid', input.emelMurid)
-    .eq('soalan_id', input.soalanId)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  input: InputRekodKuiz,
+): Promise<HasilSimpanRekod> {
+  const uid = userId ?? (await dapatkanUserIdAktif());
+  if (!uid) {
+    const ralat = 'Sesi log masuk tidak sah. Sila log masuk semula supaya markah kuiz dapat dihantar.';
+    jejakRalatRekod('kuiz', ralat);
+    return { rekod: null, ralat };
+  }
 
+  const sediaAda = await cariRekodSediaAda(input.emelMurid, input.soalanId);
   const kuizTertinggi = Math.max(Number(sediaAda?.markah_kuiz ?? 0), input.markahKuiz);
 
   if (sediaAda?.id) {
     const { data, error } = await supabase
       .from('speaking_submissions')
-      .update({ markah_kuiz: kuizTertinggi })
+      .update({ markah_kuiz: kuizTertinggi, user_id: uid })
       .eq('id', sediaAda.id)
       .select('*')
       .single();
-    if (error || !data) return null;
-    return petaBarisKeRekod(data as BarisRekodDb);
+    if (error || !data) {
+      const ralat = error?.message ?? 'Kemas kini markah kuiz gagal.';
+      jejakRalatRekod('kuiz/update', ralat);
+      return { rekod: null, ralat };
+    }
+    return { rekod: petaBarisKeRekod(data as BarisRekodDb) };
   }
 
   const { data, error } = await supabase
     .from('speaking_submissions')
     .insert({
-      user_id: userId,
+      user_id: uid,
       nama_murid: input.namaMurid,
       kelas: input.kelas,
       emel_murid: input.emelMurid,
@@ -521,8 +575,12 @@ export async function simpanMarkahKuizKeRekodSupabase(
     .select('*')
     .single();
 
-  if (error || !data) return null;
-  return petaBarisKeRekod(data as BarisRekodDb);
+  if (error || !data) {
+    const ralat = error?.message ?? 'Simpan markah kuiz gagal.';
+    jejakRalatRekod('kuiz/insert', ralat);
+    return { rekod: null, ralat };
+  }
+  return { rekod: petaBarisKeRekod(data as BarisRekodDb) };
 }
 
 export async function hantarMaklumBalasSupabase(

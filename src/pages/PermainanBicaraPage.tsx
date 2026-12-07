@@ -68,7 +68,6 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
 
   const v = useVoiceEngine();
 
-  const [indeksIsi, setIndeksIsi] = useState(0);
   const [langkahAktif, setLangkahAktif] = useState<BicaraStepKey>('B1');
   const [percubaan, setPercubaan] = useState<StepAttempt[]>([]);
   const [audioPerLangkah, setAudioPerLangkah] = useState<Partial<Record<BicaraStepKey, string>>>({});
@@ -76,7 +75,8 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
   const [kendiri, setKendiri] = useState<BicaraStepKey[]>([]);
   const [modKendiri, setModKendiri] = useState(false);
 
-  const isi = soalan?.senaraiIsi[indeksIsi];
+  // Ujian bertutur sentiasa menggunakan Isi 1 (Calon A) — pemilih calon telah dibuang.
+  const isi = soalan?.senaraiIsi[0];
   const aras = soalan?.aras ?? 'rendah';
   const modSkrip = aras === 'rendah' ? 'penuh' : 'kata-kunci';
 
@@ -215,11 +215,11 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
 
   const mainCalonSeterusnya = useCallback(async () => {
     if (!soalan || modSkrip !== 'kata-kunci') return;
-    const seterusnya = soalan.senaraiIsi[indeksIsi + 1];
+    const seterusnya = soalan.senaraiIsi[1];
     if (seterusnya) {
       await speakCalon(seterusnya.calon, `${seterusnya.langkah.B1} ${seterusnya.langkah.I}`);
     }
-  }, [soalan, indeksIsi, modSkrip]);
+  }, [soalan, modSkrip]);
 
   if (!tema || !soalan || !isi) {
     return (
@@ -260,7 +260,7 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
               <p className="max-w-xl text-sm font-semibold text-white">{soalan.tajukRingkas}</p>
             </div>
           </div>
-          {modPercubaan ? (
+          {modPercubaan && (
             <div className="flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white">
               <span
                 className={cn(
@@ -279,31 +279,6 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
                     : 'Mikrofon Aktif — Cuba Bercakap'
                   : 'Mod Percubaan (Tanpa Penalti Markah)'}
               </span>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold uppercase text-white/70">Pilih Calon:</span>
-              {soalan.senaraiIsi.map((s, i) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => {
-                    setIndeksIsi(i);
-                    setPercubaan([]);
-                    setKendiri([]);
-                    v.reset();
-                    setLangkahAktif('B1');
-                  }}
-                  className={cn(
-                    'rounded-lg border px-2.5 py-1 text-[11px] font-bold transition',
-                    i === indeksIsi
-                      ? 'border-gold bg-gold text-royal-night'
-                      : 'border-white/20 bg-white/10 text-white/80 hover:bg-white/20',
-                  )}
-                >
-                  {s.calon.replace('Calon ', '')}
-                </button>
-              ))}
             </div>
           )}
         </div>

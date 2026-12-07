@@ -108,3 +108,21 @@ create policy "Cikgu & murid boleh kemas kini ulasan atau status dibaca"
   on public.speaking_submissions for update
   to authenticated
   using (true);
+
+-- ============================================================
+-- KEBENARAN JADUAL (GRANT) — WAJIB!
+-- Tanpa bahagian ini, semua operasi akan gagal dengan
+-- "permission denied for table ..." (kod 42501) walaupun RLS
+-- polisi sudah betul. Ini menyebabkan Ujian Bertutur/Kuiz murid
+-- tidak sampai ke Dashboard Cikgu.
+-- ============================================================
+grant usage on schema public to anon, authenticated;
+
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update on public.student_progress to authenticated;
+grant select, insert, update on public.speaking_submissions to authenticated;
+
+grant all on public.profiles to service_role;
+grant all on public.student_progress to service_role;
+grant all on public.speaking_submissions to service_role;
+
