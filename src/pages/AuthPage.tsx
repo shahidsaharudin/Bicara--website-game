@@ -183,7 +183,7 @@ export function AuthPage() {
             {(
               [
                 { id: 'murid', label: 'Akaun Murid', ikon: GraduationCap },
-                { id: 'cikgu', label: 'Akaun Cikgu', ikon: BookOpenCheck },
+                { id: 'cikgu', label: 'Akaun Guru', ikon: BookOpenCheck },
               ] as const
             ).map((p) => (
               <button
@@ -226,8 +226,8 @@ export function AuthPage() {
           <h2 className="font-display text-2xl font-extrabold text-ink">
             {peranan === 'cikgu'
               ? tab === 'masuk'
-                ? 'Portal Cikgu BICARA'
-                : 'Daftar Akaun Cikgu'
+                ? 'Portal Guru BICARA'
+                : 'Daftar Akaun Guru'
               : tab === 'masuk'
                 ? 'Selamat Kembali!'
                 : 'Cipta Akaun Pelajar'}
@@ -243,11 +243,11 @@ export function AuthPage() {
           <form onSubmit={hantar} className="mt-5 space-y-4">
             {tab === 'daftar' && (
               <>
-                <Medan ikon={<User size={16} />} label={peranan === 'cikgu' ? 'Nama Penuh Cikgu' : 'Nama Penuh'}>
+                <Medan ikon={<User size={16} />} label={peranan === 'cikgu' ? 'Nama Penuh Guru' : 'Nama Penuh'}>
                   <input
                     value={nama}
                     onChange={(e) => setNama(e.target.value)}
-                    placeholder={peranan === 'cikgu' ? 'cth: Cikgu Farah binti Razak' : 'cth: Nur Aisyah binti Ahmad'}
+                    placeholder={peranan === 'cikgu' ? 'cth: Guru Farah binti Razak' : 'cth: Nur Aisyah binti Ahmad'}
                     className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-soft/50"
                   />
                 </Medan>
@@ -261,12 +261,12 @@ export function AuthPage() {
                 </Medan>
               </>
             )}
-            <Medan ikon={<Mail size={16} />} label={peranan === 'cikgu' ? 'ID Pengguna / Emel Cikgu' : 'ID Pengguna / Emel Pelajar'}>
+            <Medan ikon={<Mail size={16} />} label={peranan === 'cikgu' ? 'ID Pengguna / Emel Guru' : 'ID Pengguna / Emel Pelajar'}>
               <input
                 type="text"
                 value={emel}
                 onChange={(e) => setEmel(e.target.value)}
-                placeholder={peranan === 'cikgu' ? 'cth: cikgufarah atau cikgu@sekolah.edu.my' : 'cth: shahid atau pelajar@sekolah.edu.my'}
+                placeholder={peranan === 'cikgu' ? 'cth: gurufarah atau guru@sekolah.edu.my' : 'cth: shahid atau pelajar@sekolah.edu.my'}
                 className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-soft/50"
               />
             </Medan>
@@ -300,8 +300,8 @@ export function AuthPage() {
                 ? 'Menyambung ke Supabase...'
                 : peranan === 'cikgu'
                   ? tab === 'masuk'
-                    ? 'Masuk ke Dashboard Cikgu'
-                    : 'Daftar & Buka Dashboard Cikgu'
+                    ? 'Masuk ke Dashboard Guru'
+                    : 'Daftar & Buka Dashboard Guru'
                   : tab === 'masuk'
                     ? 'Log Masuk'
                     : 'Daftar & Mula Bermain'}
@@ -318,7 +318,7 @@ export function AuthPage() {
             >
               <Sparkles size={15} className="text-amber-600" />
               {peranan === 'cikgu'
-                ? 'Masuk Pantas Cikgu (1-Klik)'
+                ? 'Masuk Pantas Guru (1-Klik)'
                 : 'Masuk Pantas Murid (1-Klik)'}
             </button>
           </div>

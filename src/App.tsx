@@ -20,6 +20,7 @@ import { TeacherDashboardPage } from '@/pages/TeacherDashboardPage';
 import { AudioControlWidget } from '@/components/common/AudioControlWidget';
 import { useGameStore } from '@/store/useGameStore';
 import { useTeacherStore } from '@/store/useTeacherStore';
+import { useQuestionBankStore } from '@/store/useQuestionBankStore';
 import { dapatkanSesiSupabase } from '@/lib/supabaseService';
 
 /** Skrol ke atas apabila laluan berubah. */
@@ -63,9 +64,10 @@ function HalamanTidakDijumpai() {
 export default function App() {
   const [sesiSedia, setSesiSedia] = useState(false);
 
-  // Pulihkan sesi Supabase secara automatik apabila halaman dimuat semula
+  // Pulihkan sesi Supabase & muat bank soalan tersuai guru apabila halaman dimuat semula
   useEffect(() => {
     let aktif = true;
+    void useQuestionBankStore.getState().muatSoalanDariSupabase();
     void (async () => {
       try {
         const profil = await dapatkanSesiSupabase();

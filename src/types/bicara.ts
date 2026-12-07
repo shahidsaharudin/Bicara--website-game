@@ -28,7 +28,7 @@ export type ArasKesukaran = 'rendah' | 'sederhana' | 'tinggi';
 
 export interface SoalanPermainan {
   id: string;
-  nomborSoalan: 1 | 2 | 3;
+  nomborSoalan: number;
   aras: ArasKesukaran;
   labelAras: string;
   tajukRingkas: string;

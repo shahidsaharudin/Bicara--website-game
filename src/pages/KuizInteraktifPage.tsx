@@ -9,10 +9,10 @@ import confetti from 'canvas-confetti';
 import { ArrowLeft, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import { GameTopHeader } from '@/components/layout/GameTopHeader';
 import { StarRating } from '@/components/common/StarRating';
-import { dapatkanSoalan, dapatkanTema } from '@/data/bicaraData';
 import { janaKuiz } from '@/engines/quiz/quizGenerator';
 import { useGameStore } from '@/store/useGameStore';
 import { useTeacherStore } from '@/store/useTeacherStore';
+import { useSenaraiTema } from '@/store/useQuestionBankStore';
 import { cn } from '@/lib/cn';
 import { soundManager } from '@/engines/audio/soundManager';
 import type { Bintang } from '@/types/bicara';
@@ -27,9 +27,10 @@ function bintangKuiz(markah: number): Bintang {
 export function KuizInteraktifPage() {
   const { temaId } = useParams<{ temaId: string }>();
   const [carian] = useSearchParams();
-  const tema = dapatkanTema(temaId);
+  const senaraiTema = useSenaraiTema();
+  const tema = senaraiTema.find((t) => t.id === temaId);
   const soalanId = carian.get('soalan') ?? tema?.soalan[0]?.id;
-  const soalan = dapatkanSoalan(temaId, soalanId);
+  const soalan = tema?.soalan.find((s) => s.id === soalanId);
   const pelajar = useGameStore((s) => s.pelajar);
   const tetapkanKuiz = useGameStore((s) => s.tetapkanKuiz);
   const simpanRekodKuiz = useTeacherStore((s) => s.simpanRekodKuiz);
@@ -192,7 +193,7 @@ export function KuizInteraktifPage() {
         <div className="mt-5 rounded-3xl border border-parchment-border bg-parchment-card p-5">
           <p className="mb-2 inline-block rounded-lg bg-adventure/10 px-3 py-1 text-xs font-bold text-adventure">
             {item.jenis === 'langkah'
-              ? 'Arahan: Baca petikan ayat di bawah, kemudian sila pilih langkah Formula BICARA yang betul.'
+              ? 'Arahan: Baca ayat di bawah, kemudian sila pilih langkah Formula BICARA yang betul.'
               : item.jenis === 'wacana'
                 ? 'Arahan: Baca ayat di bawah, kemudian sila pilih penanda wacana yang paling tepat.'
                 : 'Arahan: Sila susun semula kad ayat berikut mengikut urutan Formula B-I-C-A-R-A yang betul.'}

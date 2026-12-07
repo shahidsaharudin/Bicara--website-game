@@ -290,10 +290,10 @@ export function PetaBicaraDashboard({
                 onBukaFeedback();
               }}
               className="relative flex items-center gap-2 rounded-2xl border-[2.5px] border-[#F5B727] bg-[#073B8C]/95 px-3.5 py-2.5 text-xs font-extrabold text-white shadow-lg backdrop-blur transition hover:scale-105 hover:bg-[#0D47A1]"
-              title="Lihat Maklum Balas Cikgu"
+              title="Lihat Maklum Balas Guru"
             >
               <MessageSquareText size={16} className="text-[#FFD84D]" />
-              <span className="hidden sm:inline">Maklum Balas Cikgu</span>
+              <span className="hidden sm:inline">Maklum Balas Guru</span>
               {bilFeedbackBelumBaca > 0 && (
                 <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#F5B727] px-1 text-[10px] font-extrabold text-[#073B8C]">
                   {bilFeedbackBelumBaca}

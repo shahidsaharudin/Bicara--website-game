@@ -13,6 +13,7 @@ import {
   Award,
   BookOpenCheck,
   CheckCircle2,
+  ClipboardList,
   Clock,
   LogOut,
   MessageSquareText,
@@ -26,7 +27,9 @@ import {
   Volume2,
 } from 'lucide-react';
 import { useTeacherStore } from '@/store/useTeacherStore';
+import { useQuestionBankStore } from '@/store/useQuestionBankStore';
 import { LeaderboardModal } from '@/components/common/LeaderboardModal';
+import { UrusSoalanPanel } from '@/components/teacher/UrusSoalanPanel';
 import { formulaByKod, URUTAN_LANGKAH } from '@/data/bicaraData';
 import { speakCalon } from '@/engines/voice/ttsSimulator';
 import { cn } from '@/lib/cn';
@@ -34,6 +37,7 @@ import type { RekodUjianBertutur } from '@/types/bicara';
 
 type PenapisStatus = 'semua' | 'belum' | 'sudah';
 type ModSenarai = 'murid' | 'rekod';
+type TabDashboardGuru = 'semakan' | 'soalan';
 
 const ULASAN_PANTAS = [
   'Tahniah! Susunan B-I-C-A-R-A sangat kemas dan jelas.',
@@ -53,11 +57,14 @@ export function TeacherDashboardPage() {
   const logKeluarCikgu = useTeacherStore((s) => s.logKeluarCikgu);
   const muatRekodDariSupabase = useTeacherStore((s) => s.muatRekodDariSupabase);
   const hantarMaklumBalas = useTeacherStore((s) => s.hantarMaklumBalas);
+  const muatSoalanDariSupabase = useQuestionBankStore((s) => s.muatSoalanDariSupabase);
 
   useEffect(() => {
     void muatRekodDariSupabase();
-  }, [muatRekodDariSupabase]);
+    void muatSoalanDariSupabase();
+  }, [muatRekodDariSupabase, muatSoalanDariSupabase]);
 
+  const [tabUtama, setTabUtama] = useState<TabDashboardGuru>('semakan');
   const [carian, setCarian] = useState('');
   const [modSenarai, setModSenarai] = useState<ModSenarai>('murid');
   const [penapis, setPenapis] = useState<PenapisStatus>('semua');
@@ -125,7 +132,7 @@ export function TeacherDashboardPage() {
 
   const simpanFeedback = () => {
     if (!rekodAktif || !drafUlasan.trim()) return;
-    hantarMaklumBalas(rekodAktif.id, drafUlasan, cikgu?.nama ?? 'Cikgu BICARA');
+    hantarMaklumBalas(rekodAktif.id, drafUlasan, cikgu?.nama ?? 'Guru BICARA');
     setNotisHantar(true);
     window.setTimeout(() => setNotisHantar(false), 3000);
   };
@@ -146,7 +153,7 @@ export function TeacherDashboardPage() {
             </span>
             <div>
               <h1 className="font-display text-lg font-extrabold leading-tight sm:text-xl">
-                Dashboard <span className="text-gold-soft">Cikgu BICARA</span>
+                Dashboard <span className="text-gold-soft">Guru BICARA</span>
               </h1>
               <p className="text-[11px] font-medium text-white/80">
                 Semakan Markah, Ujian Bertutur &amp; Maklum Balas Murid
@@ -193,6 +200,38 @@ export function TeacherDashboardPage() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+        {/* Penukar Seksyen Utama Guru: Semakan Murid vs Urus Soalan */}
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTabUtama('semakan')}
+            className={cn(
+              'inline-flex items-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-xs font-extrabold transition',
+              tabUtama === 'semakan'
+                ? 'border-gold bg-royal text-gold-soft shadow-md'
+                : 'border-parchment-border bg-white text-ink-soft hover:border-adventure/50 hover:text-ink',
+            )}
+          >
+            <Users size={15} /> Semakan Markah &amp; Murid
+          </button>
+          <button
+            type="button"
+            onClick={() => setTabUtama('soalan')}
+            className={cn(
+              'inline-flex items-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-xs font-extrabold transition',
+              tabUtama === 'soalan'
+                ? 'border-gold bg-royal text-gold-soft shadow-md'
+                : 'border-parchment-border bg-white text-ink-soft hover:border-adventure/50 hover:text-ink',
+            )}
+          >
+            <ClipboardList size={15} /> Urus &amp; Tambah Soalan
+          </button>
+        </div>
+
+        {tabUtama === 'soalan' ? (
+          <UrusSoalanPanel namaGuru={cikgu?.nama ?? 'Guru BICARA'} />
+        ) : (
+          <>
         {/* Notis ralat simpanan / rekod tertunda */}
         {(ralatSimpan || bilanganTertunda > 0) && (
           <div className="mb-4 flex flex-wrap items-start gap-3 rounded-2xl border-2 border-[#F5B727] bg-[#FFF7E0] p-3.5 text-[#7A4A00]">
@@ -654,6 +693,8 @@ export function TeacherDashboardPage() {
             )}
           </div>
         </section>
+          </>
+        )}
       </main>
 
       {bukaLeaderboard && (

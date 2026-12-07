@@ -60,12 +60,15 @@ export interface UseVoiceEngineResult {
   interimTranscript: string;
   error: VoiceError | null;
   audioUrl: string | null;
+  audioDataUrl: string | null;
   recordingSeconds: number;
   sttSupported: boolean;
   /** Mula merakam: minta mikrofon, pasang VAD/FFT, MediaRecorder & STT. */
   start: () => Promise<void>;
   /** Henti merakam & semak. */
   stop: () => void;
+  /** Henti merakam dan tunggu sehingga Data URL rakaman suara siap. */
+  stopAsync: () => Promise<string | null>;
   /** Bersihkan transkrip, ralat & rakaman. */
   reset: () => void;
   /** Buang ralat & kembali ke keadaan melahu. */
@@ -79,6 +82,7 @@ export function useVoiceEngine(): UseVoiceEngineResult {
   const [interimTranscript, setInterimTranscript] = useState('');
   const [error, setError] = useState<VoiceError | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [audioDataUrl, setAudioDataUrl] = useState<string | null>(null);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
 
   const audioDataRef = useRef<AudioData>(ciptaAudioData());
@@ -102,6 +106,8 @@ export function useVoiceEngine(): UseVoiceEngineResult {
   const finalTranscriptRef = useRef('');
   const interimTranscriptRef = useRef('');
   const audioUrlRef = useRef<string | null>(null);
+  const audioDataUrlRef = useRef<string | null>(null);
+  const stopResolversRef = useRef<Array<(url: string | null) => void>>([]);
 
   const sttSupported = useMemo(() => {
     if (typeof window === 'undefined') return false;
@@ -304,25 +310,54 @@ export function useVoiceEngine(): UseVoiceEngineResult {
       sourceRef.current = source;
       source.connect(analyser);
 
-      // MediaRecorder (main semula rakaman pelajar)
+      // MediaRecorder (main semula rakaman pelajar + simpan ke Supabase pada 24kbps Opus)
       try {
         const mime = MIME_CALON.find((m) => MediaRecorder.isTypeSupported(m));
-        const recorder = mime
-          ? new MediaRecorder(stream, { mimeType: mime })
-          : new MediaRecorder(stream);
+        const opsi: MediaRecorderOptions = mime
+          ? { mimeType: mime, audioBitsPerSecond: 24000 }
+          : { audioBitsPerSecond: 24000 };
+        let recorder: MediaRecorder;
+        try {
+          recorder = new MediaRecorder(stream, opsi);
+        } catch {
+          recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        }
         chunksRef.current = [];
+        audioDataUrlRef.current = null;
+        setAudioDataUrl(null);
         recorder.ondataavailable = (e) => {
           if (e.data.size > 0) chunksRef.current.push(e.data);
         };
         recorder.onstop = () => {
-          if (chunksRef.current.length === 0) return;
+          const selesaiSemua = (dataUrl: string | null) => {
+            const senarai = stopResolversRef.current.splice(0);
+            senarai.forEach((fn) => fn(dataUrl));
+            hentiStrim();
+          };
+          if (chunksRef.current.length === 0) {
+            selesaiSemua(null);
+            return;
+          }
           const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' });
           if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
           const url = URL.createObjectURL(blob);
           audioUrlRef.current = url;
           setAudioUrl(url);
+
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const hasil =
+              typeof reader.result === 'string' && reader.result.length <= 1_200_000
+                ? reader.result
+                : null;
+            audioDataUrlRef.current = hasil;
+            setAudioDataUrl(hasil);
+            selesaiSemua(hasil);
+          };
+          reader.onerror = () => selesaiSemua(null);
+          reader.readAsDataURL(blob);
         };
-        recorder.start();
+        recorder.start(250);
         recorderRef.current = recorder;
       } catch {
         recorderRef.current = null;
@@ -361,15 +396,17 @@ export function useVoiceEngine(): UseVoiceEngineResult {
     recordingRef.current = false;
     hentiGelung();
     hentiRecognition();
-    if (recorderRef.current && recorderRef.current.state !== 'inactive') {
-      try {
-        recorderRef.current.stop();
-      } catch {
-        /* abaikan */
-      }
-    }
+    const rec = recorderRef.current;
     recorderRef.current = null;
-    hentiStrim();
+    if (rec && rec.state !== 'inactive') {
+      try {
+        rec.stop();
+      } catch {
+        hentiStrim();
+      }
+    } else {
+      hentiStrim();
+    }
     audioDataRef.current.rms = 0;
     audioDataRef.current.normalized = 0;
     audioDataRef.current.isSpeaking = false;
@@ -380,6 +417,29 @@ export function useVoiceEngine(): UseVoiceEngineResult {
     }
     setStatus('berhenti');
   }, [hentiGelung, hentiRecognition, hentiStrim]);
+
+  /* ---------- Henti merakam & tunggu Data URL audio siap ---------- */
+  const stopAsync = useCallback((): Promise<string | null> => {
+    if (!recordingRef.current) {
+      return Promise.resolve(audioDataUrlRef.current);
+    }
+    const adaRecorder = Boolean(recorderRef.current && recorderRef.current.state !== 'inactive');
+    if (!adaRecorder) {
+      stop();
+      return Promise.resolve(audioDataUrlRef.current);
+    }
+    return new Promise<string | null>((resolve) => {
+      let selesai = false;
+      const tamat = (val: string | null) => {
+        if (selesai) return;
+        selesai = true;
+        resolve(val);
+      };
+      stopResolversRef.current.push(tamat);
+      window.setTimeout(() => tamat(audioDataUrlRef.current), 1500);
+      stop();
+    });
+  }, [stop]);
 
   /* ---------- Set semula ---------- */
   const reset = useCallback(() => {
@@ -393,7 +453,9 @@ export function useVoiceEngine(): UseVoiceEngineResult {
       URL.revokeObjectURL(audioUrlRef.current);
       audioUrlRef.current = null;
     }
+    audioDataUrlRef.current = null;
     setAudioUrl(null);
+    setAudioDataUrl(null);
     setError(null);
     setStatus('idle');
   }, [stop]);
@@ -429,10 +491,12 @@ export function useVoiceEngine(): UseVoiceEngineResult {
     interimTranscript,
     error,
     audioUrl,
+    audioDataUrl,
     recordingSeconds,
     sttSupported,
     start,
     stop,
+    stopAsync,
     reset,
     clearError,
   };

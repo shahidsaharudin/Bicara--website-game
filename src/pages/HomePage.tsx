@@ -7,14 +7,14 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { BookOpen, Mic, Sparkles, Star, Trophy, Users } from 'lucide-react';
 import { PublicNavbar } from '@/components/layout/PublicNavbar';
 import { AvatarIntroGrid } from '@/components/avatars/AvatarIntroGrid';
-import { JUMLAH_SOALAN, senaraiTema } from '@/data/bicaraData';
+import { useSenaraiTema } from '@/store/useQuestionBankStore';
 
 const CIRI = [
   {
     ikon: BookOpen,
     warna: '#0D47A1',
     tajuk: 'Tema Bahasa Melayu KSSM',
-    teks: `6 tema rasmi kurikulum dengan ${JUMLAH_SOALAN} soalan utama berserta nota, kosa kata & isi calon A–E.`,
+    teks: '6 tema rasmi kurikulum dengan puluhan soalan utama berserta kosa kata & skrip panduan calon A–E.',
   },
   {
     ikon: Users,
@@ -32,6 +32,8 @@ const CIRI = [
 
 export function HomePage() {
   const reduce = useReducedMotion();
+  const senaraiTema = useSenaraiTema();
+  const jumlahSoalan = senaraiTema.reduce((total, t) => total + t.soalan.length, 0);
 
   return (
     <div className="min-h-screen bg-parchment">
@@ -70,7 +72,7 @@ export function HomePage() {
           <dl className="mt-8 grid grid-cols-3 gap-4">
             {[
               { nilai: '6', label: 'Tema Kurikulum' },
-              { nilai: String(JUMLAH_SOALAN), label: 'Soalan Utama' },
+              { nilai: String(jumlahSoalan), label: 'Soalan Utama' },
               { nilai: '3', label: 'Aras Kesukaran' },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border-2 border-parchment-border bg-parchment-card p-3 text-center shadow-xs">

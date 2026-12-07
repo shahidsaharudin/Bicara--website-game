@@ -85,7 +85,7 @@ function petaBarisKeRekod(row: BarisRekodDb): RekodUjianBertutur {
     maklumBalasCikgu: row.ulasan_cikgu
       ? {
         ulasan: row.ulasan_cikgu,
-        namaCikgu: row.nama_cikgu ?? 'Cikgu BICARA',
+        namaCikgu: row.nama_cikgu ?? 'Guru BICARA',
         tarikh: formatMasa(row.tarikh_ulasan),
         dibacaMurid: row.dibaca_murid,
       }
@@ -210,7 +210,7 @@ export async function masukPantasSupabase(peranan: PerananPengguna): Promise<{
 
   return daftarAkaunSupabase({
     peranan,
-    nama: peranan === 'cikgu' ? 'Cikgu Demo BICARA' : 'Pelajar Demo BICARA',
+    nama: peranan === 'cikgu' ? 'Guru Demo BICARA' : 'Pelajar Demo BICARA',
     kelasAtauSekolah: peranan === 'cikgu' ? 'Panitia Bahasa Melayu' : '5 Bestari',
     emel: emelDemo,
     kataLaluan: kataLaluanDemo,

@@ -48,10 +48,21 @@ create table if not exists public.speaking_submissions (
   created_at timestamptz not null default now()
 );
 
+-- 4. Jadual Bank Soalan Tersuai / Diubah Suai oleh Guru
+create table if not exists public.custom_questions (
+  soalan_id text primary key,
+  tema_id text not null,
+  data jsonb not null,
+  dipadam boolean not null default false,
+  dikemas_kini_oleh text not null default '',
+  updated_at timestamptz not null default now()
+);
+
 -- Aktifkan Row Level Security (RLS)
 alter table public.profiles enable row level security;
 alter table public.student_progress enable row level security;
 alter table public.speaking_submissions enable row level security;
+alter table public.custom_questions enable row level security;
 
 -- Polisi RLS: profiles
 drop policy if exists "Pengguna boleh lihat profil sendiri atau cikgu lihat semua" on public.profiles;
@@ -110,6 +121,31 @@ create policy "Cikgu & murid boleh kemas kini ulasan atau status dibaca"
   to authenticated
   using (true);
 
+-- Polisi RLS: custom_questions (Guru tambah/edit soalan; semua pengguna baca)
+drop policy if exists "Semua pengguna boleh baca soalan tersuai" on public.custom_questions;
+create policy "Semua pengguna boleh baca soalan tersuai"
+  on public.custom_questions for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Guru sah boleh tambah soalan" on public.custom_questions;
+create policy "Guru sah boleh tambah soalan"
+  on public.custom_questions for insert
+  to authenticated
+  with check (true);
+
+drop policy if exists "Guru sah boleh edit soalan" on public.custom_questions;
+create policy "Guru sah boleh edit soalan"
+  on public.custom_questions for update
+  to authenticated
+  using (true);
+
+drop policy if exists "Guru sah boleh padam soalan" on public.custom_questions;
+create policy "Guru sah boleh padam soalan"
+  on public.custom_questions for delete
+  to authenticated
+  using (true);
+
 -- ============================================================
 -- KEBENARAN JADUAL (GRANT) — WAJIB!
 -- Tanpa bahagian ini, semua operasi akan gagal dengan
@@ -122,6 +158,9 @@ grant usage on schema public to anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update on public.student_progress to authenticated;
 grant select, insert, update on public.speaking_submissions to authenticated;
+grant select on public.custom_questions to anon, authenticated;
+grant insert, update, delete on public.custom_questions to authenticated;
+grant all on public.custom_questions to service_role;
 
 grant all on public.profiles to service_role;
 grant all on public.student_progress to service_role;

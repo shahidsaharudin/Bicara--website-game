@@ -12,9 +12,9 @@ import {
   type StatusStesen,
   type StesenPeta,
 } from '@/components/map/PetaBicaraDashboard';
-import { senaraiTema } from '@/data/bicaraData';
 import { istanaTerbuka, jumlahBintang, useGameStore } from '@/store/useGameStore';
 import { useTeacherStore } from '@/store/useTeacherStore';
+import { useQuestionBankStore, useSenaraiTema } from '@/store/useQuestionBankStore';
 import { LeaderboardModal } from '@/components/common/LeaderboardModal';
 import { cn } from '@/lib/cn';
 import type { RekodUjianBertutur, TemaPulau } from '@/types/bicara';
@@ -30,6 +30,8 @@ const TAB_INFO: { id: ModulTab; label: string; ikon: typeof Star }[] = [
 
 export function IslandDashboardPage() {
   const navigate = useNavigate();
+  const senaraiTema = useSenaraiTema();
+  const muatSoalanDariSupabase = useQuestionBankStore((s) => s.muatSoalanDariSupabase);
   const pelajar = useGameStore((s) => s.pelajar);
   const bintang = useGameStore((s) => s.bintang);
   const kuizMarkah = useGameStore((s) => s.kuizMarkah);
@@ -47,7 +49,8 @@ export function IslandDashboardPage() {
 
   useEffect(() => {
     void muatRekodDariSupabase();
-  }, [muatRekodDariSupabase]);
+    void muatSoalanDariSupabase();
+  }, [muatRekodDariSupabase, muatSoalanDariSupabase]);
 
   // Semua rekod Kuiz Interaktif & Latihan Bertutur milik murid aktif
   const rekodMurid = useMemo(() => {
@@ -81,7 +84,7 @@ export function IslandDashboardPage() {
       senaraiTema.filter((tema) =>
         tema.soalan.some((s) => (bintang[s.id] ?? 0) > 0),
       ).length,
-    [bintang],
+    [bintang, senaraiTema],
   );
 
   // Urutan rasmi perkembangan tema: T1 -> T2 -> T3 -> T4 -> T5 -> T6
@@ -94,7 +97,7 @@ export function IslandDashboardPage() {
       if (bintangTema === 0) return kod;
     }
     return null; // Semua tema T1-T6 sudah selesai!
-  }, [bintang]);
+  }, [bintang, senaraiTema]);
 
   /** Gabungkan koordinat STESEN_PETA dengan status sebenar dari stor permainan. */
   const stesen = useMemo<StesenPeta[]>(
@@ -127,7 +130,7 @@ export function IslandDashboardPage() {
 
         return { ...s, status, subtajuk };
       }),
-    [bintang, istana, kodAktifSemasa],
+    [bintang, istana, kodAktifSemasa, senaraiTema],
   );
 
   const temaBerkaitan = pinAktif?.temaId
@@ -265,7 +268,7 @@ export function IslandDashboardPage() {
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFD84D]">
                   Kuiz Interaktif &amp; Latihan Bertutur
                 </p>
-                <h2 className="font-display text-lg font-extrabold">Maklum Balas Cikgu</h2>
+                <h2 className="font-display text-lg font-extrabold">Maklum Balas Guru</h2>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -292,7 +295,7 @@ export function IslandDashboardPage() {
                 <div className="rounded-2xl border border-[#BFDBFE] bg-white p-6 text-center">
                   <p className="text-sm font-bold text-[#0A2558]">Belum ada rekod kuiz atau latihan bertutur.</p>
                   <p className="mt-1 text-xs text-[#3B598A]">
-                    Selesaikan <strong>Kuiz Interaktif</strong> atau <strong>Latihan Bertutur</strong> pada mana-mana Tema (T1–T6) supaya cikgu dapat menyemak dan menghantar maklum balas di sini.
+                    Selesaikan <strong>Kuiz Interaktif</strong> atau <strong>Latihan Bertutur</strong> pada mana-mana Tema (T1–T6) supaya guru dapat menyemak dan menghantar maklum balas di sini.
                   </p>
                 </div>
               ) : (
@@ -334,7 +337,7 @@ export function IslandDashboardPage() {
                       </>
                     ) : (
                       <p className="mt-2 rounded-xl border border-dashed border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-[11px] font-semibold text-[#3B598A]">
-                        ⏳ Dihantar kepada cikgu — menunggu maklum balas guru.
+                        ⏳ Dihantar kepada guru — menunggu maklum balas guru.
                       </p>
                     )}
                   </div>

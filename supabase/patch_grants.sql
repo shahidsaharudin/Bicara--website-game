@@ -27,6 +27,45 @@ alter table public.speaking_submissions
   add column if not exists audio_langkah jsonb not null default '{}'::jsonb;
 grant select, insert, update on public.speaking_submissions to authenticated;
 
+-- 4b. Jadual Soalan Tersuai / Diubah Suai oleh Guru
+create table if not exists public.custom_questions (
+  soalan_id text primary key,
+  tema_id text not null,
+  data jsonb not null,
+  dipadam boolean not null default false,
+  dikemas_kini_oleh text not null default '',
+  updated_at timestamptz not null default now()
+);
+alter table public.custom_questions enable row level security;
+
+drop policy if exists "Semua pengguna boleh baca soalan tersuai" on public.custom_questions;
+create policy "Semua pengguna boleh baca soalan tersuai"
+  on public.custom_questions for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Guru sah boleh tambah soalan" on public.custom_questions;
+create policy "Guru sah boleh tambah soalan"
+  on public.custom_questions for insert
+  to authenticated
+  with check (true);
+
+drop policy if exists "Guru sah boleh edit soalan" on public.custom_questions;
+create policy "Guru sah boleh edit soalan"
+  on public.custom_questions for update
+  to authenticated
+  using (true);
+
+drop policy if exists "Guru sah boleh padam soalan" on public.custom_questions;
+create policy "Guru sah boleh padam soalan"
+  on public.custom_questions for delete
+  to authenticated
+  using (true);
+
+grant select on public.custom_questions to anon, authenticated;
+grant insert, update, delete on public.custom_questions to authenticated;
+grant all on public.custom_questions to service_role;
+
 -- 5. Akses penuh untuk service_role (skrip admin / seed)
 grant all on public.profiles to service_role;
 grant all on public.student_progress to service_role;

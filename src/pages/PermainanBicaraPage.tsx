@@ -12,7 +12,8 @@ import { FloatingAvatarUnit } from '@/components/avatars/FloatingAvatarUnit';
 import { BicaraHeroMic } from '@/components/microphone/BicaraHeroMic';
 import { ScriptTeleprompter } from '@/components/script/ScriptTeleprompter';
 import { StarRating } from '@/components/common/StarRating';
-import { dapatkanSoalan, dapatkanTema, formulaByKod, URUTAN_LANGKAH } from '@/data/bicaraData';
+import { formulaByKod, URUTAN_LANGKAH } from '@/data/bicaraData';
+import { useSenaraiTema } from '@/store/useQuestionBankStore';
 import { useVoiceEngine } from '@/engines/voice/useVoiceEngine';
 import { scoreSession } from '@/engines/voice/speechScorer';
 import { speakCalon } from '@/engines/voice/ttsSimulator';
@@ -61,10 +62,11 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
   const tetapkanBintang = useGameStore((s) => s.tetapkanBintang);
   const simpanRekodBertutur = useTeacherStore((s) => s.simpanRekodBertutur);
 
+  const senaraiTema = useSenaraiTema();
   const temaId = carian.get('tema') ?? sesiAktif?.temaId ?? 'tema-1';
-  const tema = dapatkanTema(temaId);
+  const tema = senaraiTema.find((t) => t.id === temaId);
   const soalanId = carian.get('soalan') ?? sesiAktif?.soalanId ?? tema?.soalan[0]?.id;
-  const soalan = modPercubaan ? SOALAN_PERCUBAAN : dapatkanSoalan(temaId, soalanId);
+  const soalan = modPercubaan ? SOALAN_PERCUBAAN : tema?.soalan.find((s) => s.id === soalanId);
 
   const v = useVoiceEngine();
 
@@ -86,34 +88,12 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
     return () => soundManager.setPageMuted(false);
   }, []);
 
-  // Simpan rakaman suara sebagai Data URL supaya kekal boleh dimainkan oleh guru di Dashboard Cikgu
+  // Simpan rakaman suara (Data URL) bagi langkah aktif sebaik tersedia daripada enjin suara
   useEffect(() => {
-    const url = v.audioUrl;
-    if (!url) return;
-    let aktif = true;
-    void (async () => {
-      try {
-        const res = await fetch(url);
-        const blob = await res.blob();
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          if (!aktif || typeof reader.result !== 'string') return;
-          // Had keselamatan ~450 KB setiap langkah
-          if (reader.result.length <= 600_000) {
-            setAudioPerLangkah((prev) => ({ ...prev, [langkahAktif]: reader.result as string }));
-          } else {
-            setAudioPerLangkah((prev) => ({ ...prev, [langkahAktif]: url }));
-          }
-        };
-        reader.readAsDataURL(blob);
-      } catch {
-        if (aktif) setAudioPerLangkah((prev) => ({ ...prev, [langkahAktif]: url }));
-      }
-    })();
-    return () => {
-      aktif = false;
-    };
-  }, [v.audioUrl, langkahAktif]);
+    const sumber = v.audioDataUrl ?? v.audioUrl;
+    if (!sumber) return;
+    setAudioPerLangkah((prev) => ({ ...prev, [langkahAktif]: sumber }));
+  }, [v.audioDataUrl, v.audioUrl, langkahAktif]);
 
   const langkahSelesai = useMemo(
     () => percubaan.filter((p) => p.transkrip.trim().length > 0).map((p) => p.kod),
@@ -127,25 +107,33 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
 
   const transkripPenuh = useMemo(() => {
     if (v.status === 'merakam') {
-      return [transkripTersimpan, v.finalTranscript].filter(Boolean).join(' ').trim();
+      return [transkripTersimpan, v.finalTranscript, v.interimTranscript]
+        .filter(Boolean)
+        .join(' ')
+        .trim();
     }
     return transkripTersimpan;
-  }, [v.status, transkripTersimpan, v.finalTranscript]);
+  }, [v.status, transkripTersimpan, v.finalTranscript, v.interimTranscript]);
 
-  const audioLangkahAktif = audioPerLangkah[langkahAktif] ?? v.audioUrl;
+  const audioLangkahAktif = audioPerLangkah[langkahAktif] ?? v.audioDataUrl ?? v.audioUrl;
 
-  const simpanPercubaan = useCallback(() => {
+  const simpanPercubaan = useCallback(async (): Promise<string | null> => {
     const teksBaharu = `${v.finalTranscript} ${v.interimTranscript}`.trim();
     const gabungan = [transkripTersimpan, teksBaharu].filter(Boolean).join(' ').trim();
     const saat = v.recordingSeconds;
-    v.stop();
+    const kodSemasa = langkahAktif;
+    const audioData = await v.stopAsync();
+    if (audioData) {
+      setAudioPerLangkah((prev) => ({ ...prev, [kodSemasa]: audioData }));
+    }
     setPercubaan((prev) => {
-      const lama = prev.find((p) => p.kod === langkahAktif);
+      const lama = prev.find((p) => p.kod === kodSemasa);
       return [
-        ...prev.filter((p) => p.kod !== langkahAktif),
-        { kod: langkahAktif, transkrip: gabungan, tempohSaat: (lama?.tempohSaat ?? 0) + saat },
+        ...prev.filter((p) => p.kod !== kodSemasa),
+        { kod: kodSemasa, transkrip: gabungan, tempohSaat: (lama?.tempohSaat ?? 0) + saat },
       ];
     });
+    return audioData;
   }, [langkahAktif, transkripTersimpan, v]);
 
   const ubahTranskripManual = useCallback(
@@ -173,31 +161,53 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
   }, [langkahAktif, v]);
 
   const keLangkah = useCallback(
-    (kod: BicaraStepKey) => {
-      if (v.status === 'merakam') simpanPercubaan();
+    async (kod: BicaraStepKey) => {
+      if (v.status === 'merakam') await simpanPercubaan();
       v.reset();
       setLangkahAktif(kod);
     },
     [simpanPercubaan, v],
   );
 
-  const langkahSeterusnya = useCallback(() => {
-    if (v.status === 'merakam') simpanPercubaan();
+  const langkahSeterusnya = useCallback(async () => {
+    if (v.status === 'merakam') await simpanPercubaan();
     v.reset();
     const idx = URUTAN_LANGKAH.indexOf(langkahAktif);
     const seterusnya = URUTAN_LANGKAH[Math.min(idx + 1, URUTAN_LANGKAH.length - 1)];
     setLangkahAktif(seterusnya);
   }, [langkahAktif, simpanPercubaan, v]);
 
-  const semakKeputusan = useCallback(() => {
+  const semakKeputusan = useCallback(async () => {
     if (!soalan || !isi) return;
-    if (v.status === 'merakam') simpanPercubaan();
-    const percubaanFinal = [
+
+    const sedangMerakam = v.status === 'merakam';
+    const teksAktifFinal = sedangMerakam
+      ? [transkripTersimpan, v.finalTranscript, v.interimTranscript].filter(Boolean).join(' ').trim()
+      : transkripTersimpan;
+    const lamaAktif = percubaan.find((p) => p.kod === langkahAktif);
+    const tempohAktif = (lamaAktif?.tempohSaat ?? 0) + (sedangMerakam ? v.recordingSeconds : 0);
+
+    // Tunggu rakaman mikrofon tamat sepenuhnya supaya fail audio Data URL sempat dijana
+    const audioBaru = sedangMerakam ? await simpanPercubaan() : (v.audioDataUrl ?? null);
+
+    // Kekalkan SEMUA langkah yang telah direkod (jangan buang langkahAktif apabila sudah berhenti!)
+    const percubaanFinal: StepAttempt[] = [
       ...percubaan.filter((p) => p.kod !== langkahAktif),
-      ...(v.status === 'merakam'
-        ? [{ kod: langkahAktif, transkrip: transkripPenuh, tempohSaat: v.recordingSeconds }]
+      ...(teksAktifFinal
+        ? [{ kod: langkahAktif, transkrip: teksAktifFinal, tempohSaat: tempohAktif }]
         : []),
     ];
+
+    const audioGabungan: Partial<Record<BicaraStepKey, string>> = {
+      ...audioPerLangkah,
+      ...(audioBaru ? { [langkahAktif]: audioBaru } : {}),
+    };
+    const audioUntukDb = Object.fromEntries(
+      Object.entries(audioGabungan).filter(
+        ([, u]) => typeof u === 'string' && u.startsWith('data:'),
+      ),
+    ) as Partial<Record<BicaraStepKey, string>>;
+
     const hasil = scoreSession({
       kataKunci: isi.kataKunci,
       percubaan: percubaanFinal,
@@ -227,16 +237,14 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
           pecahan: hasil.pecahan,
           markahKuiz: kuizMarkah[soalan.id],
           transkripLangkah,
-          audioLangkah: Object.fromEntries(
-            Object.entries(audioPerLangkah).filter(([, u]) => typeof u === 'string' && u.startsWith('data:')),
-          ) as Partial<Record<BicaraStepKey, string>>,
+          audioLangkah: audioUntukDb,
         });
       }
     }
     if (hasil.bintang >= 2) {
       void confetti({ particleCount: 150, spread: 90, origin: { y: 0.65 } });
     }
-  }, [aras, audioPerLangkah, isi, kendiri, kuizMarkah, langkahAktif, modKendiri, modPercubaan, pelajar, percubaan, simpanPercubaan, simpanRekodBertutur, soalan, tema, tetapkanBintang, transkripPenuh, v]);
+  }, [aras, audioPerLangkah, isi, kendiri, kuizMarkah, langkahAktif, modKendiri, modPercubaan, pelajar, percubaan, simpanPercubaan, simpanRekodBertutur, soalan, tema, tetapkanBintang, transkripTersimpan, v]);
 
   const mainCalonSeterusnya = useCallback(async () => {
     if (!soalan || modSkrip !== 'kata-kunci') return;

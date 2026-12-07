@@ -131,7 +131,7 @@ begin
       v_pwd_hash,
       now(),
       '{"provider":"email","providers":["email"]}'::jsonb,
-      '{"peranan":"cikgu","nama":"Cikgu Demo BICARA","kelas_atau_sekolah":"Panitia Bahasa Melayu"}'::jsonb,
+      '{"peranan":"cikgu","nama":"Guru Demo BICARA","kelas_atau_sekolah":"Panitia Bahasa Melayu"}'::jsonb,
       now(),
       now(),
       '',
@@ -165,7 +165,7 @@ begin
   values (
     v_cikgu_id,
     'cikgu',
-    'Cikgu Demo BICARA',
+    'Guru Demo BICARA',
     'Panitia Bahasa Melayu',
     'cikgu.demo@bicara.app'
   )

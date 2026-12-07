@@ -24,7 +24,8 @@ import {
 } from 'lucide-react';
 import { GameTopHeader } from '@/components/layout/GameTopHeader';
 import { StarRating } from '@/components/common/StarRating';
-import { BINTANG_MAKSIMUM, senaraiTema } from '@/data/bicaraData';
+import { BINTANG_MAKSIMUM } from '@/data/bicaraData';
+import { useSenaraiTema } from '@/store/useQuestionBankStore';
 import {
   istanaTerbuka,
   jumlahBintang,
@@ -67,6 +68,7 @@ const META_LENCANA_TEMA: Record<string, { ikon: string; tajuk: string; warna: st
 };
 
 export function IstanaJuaraPage() {
+  const senaraiTema = useSenaraiTema();
   const pelajar = useGameStore((s) => s.pelajar);
   const bintang = useGameStore((s) => s.bintang);
   const kuizMarkah = useGameStore((s) => s.kuizMarkah);
@@ -523,6 +525,7 @@ function BlokSijil({
 }
 
 function BlokRumusan({ bintang }: { bintang: Record<string, Bintang> }) {
+  const senaraiTema = useSenaraiTema();
   return (
     <div className="mt-8 rounded-3xl border border-white/15 bg-[#092154]/80 p-5 backdrop-blur">
       <h2 className="font-display text-xl font-extrabold text-[#FFD426]">
@@ -531,7 +534,7 @@ function BlokRumusan({ bintang }: { bintang: Record<string, Bintang> }) {
       <div className="mt-4 space-y-3">
         {senaraiTema.map((tema) => {
           const temaBintang = tema.soalan.reduce((sum, s) => sum + (bintang[s.id] ?? 0), 0);
-          const purata = Math.round(temaBintang / tema.soalan.length) as Bintang;
+          const purata = Math.round(temaBintang / Math.max(1, tema.soalan.length)) as Bintang;
           return (
             <div
               key={tema.id}
@@ -555,7 +558,7 @@ function BlokRumusan({ bintang }: { bintang: Record<string, Bintang> }) {
                 </span>
                 <StarRating bintang={purata} saiz={16} />
                 <Link
-                  to={`/permainan?tema=${tema.id}&soalan=${tema.soalan[0].id}`}
+                  to={`/permainan?tema=${tema.id}${tema.soalan[0] ? `&soalan=${tema.soalan[0].id}` : ''}`}
                   className="inline-flex items-center gap-1 rounded-xl border border-gold/50 bg-gold/15 px-3 py-1.5 text-xs font-bold text-[#FFD426] transition hover:bg-gold/30"
                 >
                   <Mic size={13} /> Main
