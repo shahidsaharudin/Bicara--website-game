@@ -47,7 +47,7 @@ export const STESEN_PETA: StesenPeta[] = [
     subtajuk: '▶  SEDANG AKTIF',
     status: 'aktif',
     x: 34,
-    y: 31,
+    y: 34,
     jenis: 'tema',
     temaId: 'tema-1',
   },
@@ -57,8 +57,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Jati Diri, Perpaduan & Kewarganegaraan',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 51,
-    y: 24,
+    x: 52,
+    y: 23,
     jenis: 'tema',
     temaId: 'tema-2',
   },
@@ -80,7 +80,7 @@ export const STESEN_PETA: StesenPeta[] = [
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
     x: 70,
-    y: 50,
+    y: 52,
     jenis: 'tema',
     temaId: 'tema-4',
   },
@@ -90,8 +90,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Ekonomi & Keusahawanan',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 63,
-    y: 70,
+    x: 62,
+    y: 72,
     jenis: 'tema',
     temaId: 'tema-5',
   },
@@ -101,8 +101,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Pendidikan & Kerjaya',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 37,
-    y: 70,
+    x: 36,
+    y: 72,
     jenis: 'tema',
     temaId: 'tema-6',
   },
@@ -113,7 +113,7 @@ export const STESEN_PETA: StesenPeta[] = [
     subtajuk: 'Uji Mikrofon',
     status: 'terbuka',
     x: 32,
-    y: 50,
+    y: 52,
     jenis: 'bandar',
   },
   {
@@ -123,7 +123,7 @@ export const STESEN_PETA: StesenPeta[] = [
     subtajuk: 'Kumpul 6 Tema • Sijil',
     status: 'terkunci',
     x: 50,
-    y: 51,
+    y: 53,
     jenis: 'istana',
   },
 ];
@@ -233,12 +233,12 @@ export function PetaBicaraDashboard({
         className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-55 blur-2xl"
       />
 
-      {/* Pentas peta panorama penuh skrin (cover) mengekalkan ketepatan kedudukan pin */}
+      {/* Pentas peta mengekalkan nisbah asal supaya gambar kekal tajam (tidak kabur) & pin tepat */}
       <div
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-none shadow-2xl"
         style={{
-          width: `max(100vw, ${(NISBAH_PETA * 100).toFixed(2)}vh)`,
-          height: `max(100vh, ${(100 / NISBAH_PETA).toFixed(2)}vw)`,
+          width: `min(100vw, ${(NISBAH_PETA * 100).toFixed(2)}vh)`,
+          height: `min(100vh, ${(100 / NISBAH_PETA).toFixed(2)}vw)`,
         }}
       >
         {/* 1. Latar belakang peta pulau 16:9 */}
@@ -392,7 +392,7 @@ function KadStesen({
       aria-label={`${stesen.kod} ${stesen.tajuk} — ${stesen.subtajuk}`}
       style={{ left: `${stesen.x}%`, top: `${stesen.y}%` }}
       className={cn(
-        'group absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 rounded-2xl border-[2.5px] px-3 py-2 text-left',
+        'group absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-xl border-2 px-2 py-1 text-left',
         'transition-transform duration-200 ease-out hover:z-30 hover:scale-105',
         gaya.kad,
       )}
@@ -401,31 +401,33 @@ function KadStesen({
       {aktif && (
         <span
           aria-hidden
-          className="pointer-events-none absolute -inset-1.5 animate-ping rounded-2xl border-2 border-[#FFD426]/60"
+          className="pointer-events-none absolute -inset-1 animate-ping rounded-xl border-2 border-[#FFD426]/60"
         />
       )}
 
-      {/* Lencana bulatan di kiri */}
+      {/* Lencana bulatan kompak di kiri */}
       <span
         className={cn(
-          'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold shadow-sm',
+          'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold shadow-sm',
           gaya.lencana,
         )}
       >
         {stesen.jenis === 'bandar' ? (
-          <Play size={16} className="ml-0.5 fill-current" />
+          <Play size={12} className="ml-0.5 fill-current" />
         ) : (
           stesen.kod
         )}
       </span>
 
-      {/* Tajuk & subtajuk */}
-      <span className="flex max-w-[190px] flex-col leading-tight">
-        <span className="flex items-center gap-1 text-[13px] font-extrabold leading-snug">
+      {/* Tajuk & subtajuk kompak */}
+      <span className="flex max-w-[136px] flex-col leading-tight">
+        <span className="flex items-center gap-1 text-[11px] font-extrabold leading-tight">
           <span>{stesen.tajuk}</span>
-          {terkunci && <Lock size={11} className="shrink-0 opacity-70" />}
+          {terkunci && <Lock size={10} className="shrink-0 opacity-70" />}
         </span>
-        <span className={cn('mt-0.5 text-[11px] font-bold', gaya.subtajuk)}>{stesen.subtajuk}</span>
+        <span className={cn('mt-0.5 text-[9.5px] font-bold leading-tight', gaya.subtajuk)}>
+          {stesen.subtajuk}
+        </span>
       </span>
     </button>
   );
