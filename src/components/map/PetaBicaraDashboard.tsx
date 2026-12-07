@@ -35,10 +35,10 @@ export interface StesenPeta {
   temaId?: string;
 }
 
-/** Nisbah imej latar island-map.jpg (1376 × 768 — skrin lebar 16:9). */
-export const NISBAH_PETA = 1376 / 768;
+/** Nisbah imej latar island-map.jpg (1024 × 571 — skrin lebar 16:9). */
+export const NISBAH_PETA = 1024 / 571;
 
-/** ====== DATA STESEN (dipusatkan di sekitar Istana Juara di tengah peta) ====== */
+/** ====== DATA STESEN (dipusatkan mengikut mercu tanda peta baharu) ====== */
 export const STESEN_PETA: StesenPeta[] = [
   {
     id: 't1',
@@ -46,8 +46,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Kesihatan & Kebersihan',
     subtajuk: '▶  SEDANG AKTIF',
     status: 'aktif',
-    x: 24,
-    y: 31,
+    x: 20,
+    y: 28,
     jenis: 'tema',
     temaId: 'tema-1',
   },
@@ -57,8 +57,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Jati Diri, Perpaduan & Kewarganegaraan',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 50,
-    y: 27,
+    x: 49,
+    y: 18,
     jenis: 'tema',
     temaId: 'tema-2',
   },
@@ -68,8 +68,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Budaya, Warisan & Pelancongan',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 76,
-    y: 31,
+    x: 79,
+    y: 27,
     jenis: 'tema',
     temaId: 'tema-3',
   },
@@ -79,8 +79,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Alam Sekitar & Kelestarian',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 78,
-    y: 56,
+    x: 81,
+    y: 58,
     jenis: 'tema',
     temaId: 'tema-4',
   },
@@ -90,8 +90,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Ekonomi & Keusahawanan',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 31,
-    y: 81,
+    x: 72,
+    y: 84,
     jenis: 'tema',
     temaId: 'tema-5',
   },
@@ -101,8 +101,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Pendidikan & Kerjaya',
     subtajuk: 'Terbuka  •  0/9 ★',
     status: 'terbuka',
-    x: 68,
-    y: 80,
+    x: 21,
+    y: 83,
     jenis: 'tema',
     temaId: 'tema-6',
   },
@@ -112,8 +112,8 @@ export const STESEN_PETA: StesenPeta[] = [
     tajuk: 'Latihan Percubaan',
     subtajuk: 'Uji Mikrofon',
     status: 'terbuka',
-    x: 21,
-    y: 55,
+    x: 17,
+    y: 53,
     jenis: 'bandar',
   },
   {
@@ -123,7 +123,7 @@ export const STESEN_PETA: StesenPeta[] = [
     subtajuk: 'Kumpul 6 Tema • Sijil',
     status: 'terkunci',
     x: 50,
-    y: 60,
+    y: 52,
     jenis: 'istana',
   },
 ];
