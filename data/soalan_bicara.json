@@ -741,6 +741,66 @@
                 "R": "Dengan itu, kita lebih menghormati adat masyarakat lain.",
                 "A2": "Calon C, selain belajar tentang adat, bagaimana peluang untuk bertanya ini dapat mengelakkan salah faham?"
               }
+            },
+            {
+              "id": "t2-s1-isi-3",
+              "calon": "Calon C",
+              "tajukIsi": "Peranan pihak sekolah dan guru",
+              "kataKunci": [
+                "rumah terbuka",
+                "masyarakat berbilang kaum",
+                "adat tradisi",
+                "salah faham",
+                "bergotong-royong"
+              ],
+              "langkah": {
+                "B1": "Terima kasih atas pandangan tadi. Pada hemat saya, pihak sekolah turut membantu memperkukuh faedah amalan rumah terbuka.",
+                "I": "Sekolah wajar menganjurkan program kesedaran, kempen dan aktiviti kokurikulum yang berkaitan.",
+                "C": "Sebagai contoh, guru boleh menyelitkan pengajaran berkaitan rumah terbuka semasa sesi pembelajaran di dalam kelas.",
+                "A1": "Hal ini demikian kerana pendedahan awal di sekolah dapat membentuk kefahaman dan sikap positif murid.",
+                "R": "Oleh itu, peranan sekolah amat penting dalam melahirkan generasi yang berpengetahuan dan bertanggungjawab.",
+                "A2": "Calon D, bagaimanakah pula peranan masyarakat setempat?"
+              }
+            },
+            {
+              "id": "t2-s1-isi-4",
+              "calon": "Calon D",
+              "tajukIsi": "Kerjasama masyarakat setempat",
+              "kataKunci": [
+                "rumah terbuka",
+                "masyarakat berbilang kaum",
+                "adat tradisi",
+                "salah faham",
+                "bergotong-royong"
+              ],
+              "langkah": {
+                "B1": "Selain pihak sekolah, saya berpendapat masyarakat setempat juga perlu berganding bahu dalam faedah amalan rumah terbuka.",
+                "I": "Penduduk hendaklah bekerjasama menjayakan aktiviti komuniti yang menyokong matlamat ini.",
+                "C": "Contohnya, persatuan penduduk boleh mengadakan program gotong-royong, ceramah atau kempen kesedaran.",
+                "A1": "Hal ini berlaku demikian kerana penglibatan masyarakat mewujudkan suasana yang saling menyokong.",
+                "R": "Jelaslah bahawa kerjasama komuniti dapat mempercepat pencapaian matlamat bersama.",
+                "A2": "Calon E, sebagai penutup, apakah peranan media massa dan pihak berkuasa pula?"
+              }
+            },
+            {
+              "id": "t2-s1-isi-5",
+              "calon": "Calon E",
+              "tajukIsi": "Peranan media massa dan pihak kerajaan",
+              "kataKunci": [
+                "rumah terbuka",
+                "masyarakat berbilang kaum",
+                "adat tradisi",
+                "salah faham",
+                "bergotong-royong"
+              ],
+              "langkah": {
+                "B1": "Terima kasih, Calon D. Pada pendapat saya, media massa dan pihak kerajaan turut memainkan peranan penting.",
+                "I": "Pihak kerajaan dan media massa hendaklah menyebarluaskan maklumat serta menyediakan sokongan yang menyeluruh.",
+                "C": "Misalnya, kempen melalui televisyen, media sosial dan dasar yang berkesan dapat meningkatkan kesedaran rakyat.",
+                "A1": "Hal ini demikian kerana capaian media yang luas mampu mempengaruhi masyarakat daripada pelbagai peringkat umur.",
+                "R": "Kesimpulannya, usaha bersepadu semua pihak amat penting bagi menjayakan faedah amalan rumah terbuka.",
+                "A2": "Secara keseluruhannya, kerjasama individu, keluarga, sekolah, masyarakat dan kerajaan dapat memastikan matlamat ini tercapai dengan jayanya."
+              }
             }
           ]
         },
@@ -778,6 +838,86 @@
                 "R": "Pengalaman itu membina keyakinan dan rasa bangga untuk menggunakan bahasa kebangsaan.",
                 "A2": "Calon B, bagaimana pula keluarga boleh membantu anak mengenali asal usul mereka?"
               }
+            },
+            {
+              "id": "t2-s2-isi-2",
+              "calon": "Calon B",
+              "tajukIsi": "Peranan ibu bapa dan keluarga dalam peranan keluarga membentuk jati diri",
+              "kataKunci": [
+                "jati diri",
+                "bahasa kebangsaan",
+                "warisan turun-temurun",
+                "sejarah negara",
+                "bertimbang rasa"
+              ],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan rakan tadi. Pada pandangan saya, ibu bapa juga berperanan besar dalam peranan keluarga membentuk jati diri.",
+                "I": "Ibu bapa perlulah mendidik anak-anak dan menjadi suri teladan yang baik sejak kecil.",
+                "C": "Misalnya, ibu bapa boleh membimbing serta melibatkan anak-anak dalam aktiviti harian yang bermanfaat.",
+                "A1": "Hal ini dikatakan demikian kerana anak-anak mudah mencontohi tingkah laku dan amalan keluarga mereka.",
+                "R": "Tegasnya, sokongan keluarga mampu mengukuhkan amalan baik ini secara berterusan.",
+                "A2": "Calon C, selain keluarga, apakah peranan pihak sekolah pula?"
+              }
+            },
+            {
+              "id": "t2-s2-isi-3",
+              "calon": "Calon C",
+              "tajukIsi": "Peranan pihak sekolah dan guru",
+              "kataKunci": [
+                "jati diri",
+                "bahasa kebangsaan",
+                "warisan turun-temurun",
+                "sejarah negara",
+                "bertimbang rasa"
+              ],
+              "langkah": {
+                "B1": "Terima kasih atas pandangan tadi. Pada hemat saya, pihak sekolah turut membantu memperkukuh peranan keluarga membentuk jati diri.",
+                "I": "Sekolah wajar menganjurkan program kesedaran, kempen dan aktiviti kokurikulum yang berkaitan.",
+                "C": "Sebagai contoh, guru boleh menyelitkan pengajaran berkaitan jati diri semasa sesi pembelajaran di dalam kelas.",
+                "A1": "Hal ini demikian kerana pendedahan awal di sekolah dapat membentuk kefahaman dan sikap positif murid.",
+                "R": "Oleh itu, peranan sekolah amat penting dalam melahirkan generasi yang berpengetahuan dan bertanggungjawab.",
+                "A2": "Calon D, bagaimanakah pula peranan masyarakat setempat?"
+              }
+            },
+            {
+              "id": "t2-s2-isi-4",
+              "calon": "Calon D",
+              "tajukIsi": "Kerjasama masyarakat setempat",
+              "kataKunci": [
+                "jati diri",
+                "bahasa kebangsaan",
+                "warisan turun-temurun",
+                "sejarah negara",
+                "bertimbang rasa"
+              ],
+              "langkah": {
+                "B1": "Selain pihak sekolah, saya berpendapat masyarakat setempat juga perlu berganding bahu dalam peranan keluarga membentuk jati diri.",
+                "I": "Penduduk hendaklah bekerjasama menjayakan aktiviti komuniti yang menyokong matlamat ini.",
+                "C": "Contohnya, persatuan penduduk boleh mengadakan program gotong-royong, ceramah atau kempen kesedaran.",
+                "A1": "Hal ini berlaku demikian kerana penglibatan masyarakat mewujudkan suasana yang saling menyokong.",
+                "R": "Jelaslah bahawa kerjasama komuniti dapat mempercepat pencapaian matlamat bersama.",
+                "A2": "Calon E, sebagai penutup, apakah peranan media massa dan pihak berkuasa pula?"
+              }
+            },
+            {
+              "id": "t2-s2-isi-5",
+              "calon": "Calon E",
+              "tajukIsi": "Peranan media massa dan pihak kerajaan",
+              "kataKunci": [
+                "jati diri",
+                "bahasa kebangsaan",
+                "warisan turun-temurun",
+                "sejarah negara",
+                "bertimbang rasa"
+              ],
+              "langkah": {
+                "B1": "Terima kasih, Calon D. Pada pendapat saya, media massa dan pihak kerajaan turut memainkan peranan penting.",
+                "I": "Pihak kerajaan dan media massa hendaklah menyebarluaskan maklumat serta menyediakan sokongan yang menyeluruh.",
+                "C": "Misalnya, kempen melalui televisyen, media sosial dan dasar yang berkesan dapat meningkatkan kesedaran rakyat.",
+                "A1": "Hal ini demikian kerana capaian media yang luas mampu mempengaruhi masyarakat daripada pelbagai peringkat umur.",
+                "R": "Kesimpulannya, usaha bersepadu semua pihak amat penting bagi menjayakan peranan keluarga membentuk jati diri.",
+                "A2": "Secara keseluruhannya, kerjasama individu, keluarga, sekolah, masyarakat dan kerajaan dapat memastikan matlamat ini tercapai dengan jayanya."
+              }
             }
           ]
         },
@@ -814,6 +954,86 @@
                 "A1": "Mereka sanggup mencari bahan supaya pengalaman penduduk dapat dikongsi dengan generasi lain.",
                 "R": "Dalam keadaan ini, usaha sukarela menjadi petunjuk yang meyakinkan.",
                 "A2": "Calon B, selain usaha yang kita nampak, apakah lagi yang boleh menunjukkan penghayatan seseorang murid?"
+              }
+            },
+            {
+              "id": "t2-s3-isi-2",
+              "calon": "Calon B",
+              "tajukIsi": "Peranan ibu bapa dan keluarga dalam sambutan bulan kebangsaan & cinta akan negara",
+              "kataKunci": [
+                "inisiatif sendiri",
+                "usaha sukarela",
+                "penghayatan",
+                "kehadiran wajib",
+                "tanggungjawab berterusan"
+              ],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan rakan tadi. Pada pandangan saya, ibu bapa juga berperanan besar dalam sambutan bulan kebangsaan & cinta akan negara.",
+                "I": "Ibu bapa perlulah mendidik anak-anak dan menjadi suri teladan yang baik sejak kecil.",
+                "C": "Misalnya, ibu bapa boleh membimbing serta melibatkan anak-anak dalam aktiviti harian yang bermanfaat.",
+                "A1": "Hal ini dikatakan demikian kerana anak-anak mudah mencontohi tingkah laku dan amalan keluarga mereka.",
+                "R": "Tegasnya, sokongan keluarga mampu mengukuhkan amalan baik ini secara berterusan.",
+                "A2": "Calon C, selain keluarga, apakah peranan pihak sekolah pula?"
+              }
+            },
+            {
+              "id": "t2-s3-isi-3",
+              "calon": "Calon C",
+              "tajukIsi": "Peranan pihak sekolah dan guru",
+              "kataKunci": [
+                "inisiatif sendiri",
+                "usaha sukarela",
+                "penghayatan",
+                "kehadiran wajib",
+                "tanggungjawab berterusan"
+              ],
+              "langkah": {
+                "B1": "Terima kasih atas pandangan tadi. Pada hemat saya, pihak sekolah turut membantu memperkukuh sambutan bulan kebangsaan & cinta akan negara.",
+                "I": "Sekolah wajar menganjurkan program kesedaran, kempen dan aktiviti kokurikulum yang berkaitan.",
+                "C": "Sebagai contoh, guru boleh menyelitkan pengajaran berkaitan inisiatif sendiri semasa sesi pembelajaran di dalam kelas.",
+                "A1": "Hal ini demikian kerana pendedahan awal di sekolah dapat membentuk kefahaman dan sikap positif murid.",
+                "R": "Oleh itu, peranan sekolah amat penting dalam melahirkan generasi yang berpengetahuan dan bertanggungjawab.",
+                "A2": "Calon D, bagaimanakah pula peranan masyarakat setempat?"
+              }
+            },
+            {
+              "id": "t2-s3-isi-4",
+              "calon": "Calon D",
+              "tajukIsi": "Kerjasama masyarakat setempat",
+              "kataKunci": [
+                "inisiatif sendiri",
+                "usaha sukarela",
+                "penghayatan",
+                "kehadiran wajib",
+                "tanggungjawab berterusan"
+              ],
+              "langkah": {
+                "B1": "Selain pihak sekolah, saya berpendapat masyarakat setempat juga perlu berganding bahu dalam sambutan bulan kebangsaan & cinta akan negara.",
+                "I": "Penduduk hendaklah bekerjasama menjayakan aktiviti komuniti yang menyokong matlamat ini.",
+                "C": "Contohnya, persatuan penduduk boleh mengadakan program gotong-royong, ceramah atau kempen kesedaran.",
+                "A1": "Hal ini berlaku demikian kerana penglibatan masyarakat mewujudkan suasana yang saling menyokong.",
+                "R": "Jelaslah bahawa kerjasama komuniti dapat mempercepat pencapaian matlamat bersama.",
+                "A2": "Calon E, sebagai penutup, apakah peranan media massa dan pihak berkuasa pula?"
+              }
+            },
+            {
+              "id": "t2-s3-isi-5",
+              "calon": "Calon E",
+              "tajukIsi": "Peranan media massa dan pihak kerajaan",
+              "kataKunci": [
+                "inisiatif sendiri",
+                "usaha sukarela",
+                "penghayatan",
+                "kehadiran wajib",
+                "tanggungjawab berterusan"
+              ],
+              "langkah": {
+                "B1": "Terima kasih, Calon D. Pada pendapat saya, media massa dan pihak kerajaan turut memainkan peranan penting.",
+                "I": "Pihak kerajaan dan media massa hendaklah menyebarluaskan maklumat serta menyediakan sokongan yang menyeluruh.",
+                "C": "Misalnya, kempen melalui televisyen, media sosial dan dasar yang berkesan dapat meningkatkan kesedaran rakyat.",
+                "A1": "Hal ini demikian kerana capaian media yang luas mampu mempengaruhi masyarakat daripada pelbagai peringkat umur.",
+                "R": "Kesimpulannya, usaha bersepadu semua pihak amat penting bagi menjayakan sambutan bulan kebangsaan & cinta akan negara.",
+                "A2": "Secara keseluruhannya, kerjasama individu, keluarga, sekolah, masyarakat dan kerajaan dapat memastikan matlamat ini tercapai dengan jayanya."
               }
             }
           ]
@@ -1336,6 +1556,86 @@
                 "R": "Dengan bimbingan keluarga, remaja memperoleh keyakinan untuk bermain lagi.",
                 "A2": "Calon B, bagaimana pula sekolah boleh memberi peluang kepada murid yang belum pernah bermain di rumah?"
               }
+            },
+            {
+              "id": "t3-s2-isi-2",
+              "calon": "Calon B",
+              "tajukIsi": "Peranan ibu bapa dan keluarga dalam usaha mempopularkan permainan tradisional",
+              "kataKunci": [
+                "congkak",
+                "batu seremban",
+                "galah panjang",
+                "bengkel gasing",
+                "penggiat warisan"
+              ],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan rakan tadi. Pada pandangan saya, ibu bapa juga berperanan besar dalam usaha mempopularkan permainan tradisional.",
+                "I": "Ibu bapa perlulah mendidik anak-anak dan menjadi suri teladan yang baik sejak kecil.",
+                "C": "Misalnya, ibu bapa boleh membimbing serta melibatkan anak-anak dalam aktiviti harian yang bermanfaat.",
+                "A1": "Hal ini dikatakan demikian kerana anak-anak mudah mencontohi tingkah laku dan amalan keluarga mereka.",
+                "R": "Tegasnya, sokongan keluarga mampu mengukuhkan amalan baik ini secara berterusan.",
+                "A2": "Calon C, selain keluarga, apakah peranan pihak sekolah pula?"
+              }
+            },
+            {
+              "id": "t3-s2-isi-3",
+              "calon": "Calon C",
+              "tajukIsi": "Peranan pihak sekolah dan guru",
+              "kataKunci": [
+                "congkak",
+                "batu seremban",
+                "galah panjang",
+                "bengkel gasing",
+                "penggiat warisan"
+              ],
+              "langkah": {
+                "B1": "Terima kasih atas pandangan tadi. Pada hemat saya, pihak sekolah turut membantu memperkukuh usaha mempopularkan permainan tradisional.",
+                "I": "Sekolah wajar menganjurkan program kesedaran, kempen dan aktiviti kokurikulum yang berkaitan.",
+                "C": "Sebagai contoh, guru boleh menyelitkan pengajaran berkaitan congkak semasa sesi pembelajaran di dalam kelas.",
+                "A1": "Hal ini demikian kerana pendedahan awal di sekolah dapat membentuk kefahaman dan sikap positif murid.",
+                "R": "Oleh itu, peranan sekolah amat penting dalam melahirkan generasi yang berpengetahuan dan bertanggungjawab.",
+                "A2": "Calon D, bagaimanakah pula peranan masyarakat setempat?"
+              }
+            },
+            {
+              "id": "t3-s2-isi-4",
+              "calon": "Calon D",
+              "tajukIsi": "Kerjasama masyarakat setempat",
+              "kataKunci": [
+                "congkak",
+                "batu seremban",
+                "galah panjang",
+                "bengkel gasing",
+                "penggiat warisan"
+              ],
+              "langkah": {
+                "B1": "Selain pihak sekolah, saya berpendapat masyarakat setempat juga perlu berganding bahu dalam usaha mempopularkan permainan tradisional.",
+                "I": "Penduduk hendaklah bekerjasama menjayakan aktiviti komuniti yang menyokong matlamat ini.",
+                "C": "Contohnya, persatuan penduduk boleh mengadakan program gotong-royong, ceramah atau kempen kesedaran.",
+                "A1": "Hal ini berlaku demikian kerana penglibatan masyarakat mewujudkan suasana yang saling menyokong.",
+                "R": "Jelaslah bahawa kerjasama komuniti dapat mempercepat pencapaian matlamat bersama.",
+                "A2": "Calon E, sebagai penutup, apakah peranan media massa dan pihak berkuasa pula?"
+              }
+            },
+            {
+              "id": "t3-s2-isi-5",
+              "calon": "Calon E",
+              "tajukIsi": "Peranan media massa dan pihak kerajaan",
+              "kataKunci": [
+                "congkak",
+                "batu seremban",
+                "galah panjang",
+                "bengkel gasing",
+                "penggiat warisan"
+              ],
+              "langkah": {
+                "B1": "Terima kasih, Calon D. Pada pendapat saya, media massa dan pihak kerajaan turut memainkan peranan penting.",
+                "I": "Pihak kerajaan dan media massa hendaklah menyebarluaskan maklumat serta menyediakan sokongan yang menyeluruh.",
+                "C": "Misalnya, kempen melalui televisyen, media sosial dan dasar yang berkesan dapat meningkatkan kesedaran rakyat.",
+                "A1": "Hal ini demikian kerana capaian media yang luas mampu mempengaruhi masyarakat daripada pelbagai peringkat umur.",
+                "R": "Kesimpulannya, usaha bersepadu semua pihak amat penting bagi menjayakan usaha mempopularkan permainan tradisional.",
+                "A2": "Secara keseluruhannya, kerjasama individu, keluarga, sekolah, masyarakat dan kerajaan dapat memastikan matlamat ini tercapai dengan jayanya."
+              }
             }
           ]
         },
@@ -1621,6 +1921,86 @@
                 "R": "Jelaslah bahawa kitar semula dapat membantu mengurangkan masalah pembuangan sisa pepejal.",
                 "A2": "Calon B, selain mengurangkan jumlah sampah, apakah kepentingan lain amalan kitar semula terhadap alam sekitar?"
               }
+            },
+            {
+              "id": "t4-s1-isi-2",
+              "calon": "Calon B",
+              "tajukIsi": "Peranan ibu bapa dan keluarga dalam kepentingan amalan kitar semula",
+              "kataKunci": [
+                "kitar semula",
+                "sisa pepejal",
+                "tapak pelupusan",
+                "sumber semula jadi",
+                "ekosistem"
+              ],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan rakan tadi. Pada pandangan saya, ibu bapa juga berperanan besar dalam kepentingan amalan kitar semula.",
+                "I": "Ibu bapa perlulah mendidik anak-anak dan menjadi suri teladan yang baik sejak kecil.",
+                "C": "Misalnya, ibu bapa boleh membimbing serta melibatkan anak-anak dalam aktiviti harian yang bermanfaat.",
+                "A1": "Hal ini dikatakan demikian kerana anak-anak mudah mencontohi tingkah laku dan amalan keluarga mereka.",
+                "R": "Tegasnya, sokongan keluarga mampu mengukuhkan amalan baik ini secara berterusan.",
+                "A2": "Calon C, selain keluarga, apakah peranan pihak sekolah pula?"
+              }
+            },
+            {
+              "id": "t4-s1-isi-3",
+              "calon": "Calon C",
+              "tajukIsi": "Peranan pihak sekolah dan guru",
+              "kataKunci": [
+                "kitar semula",
+                "sisa pepejal",
+                "tapak pelupusan",
+                "sumber semula jadi",
+                "ekosistem"
+              ],
+              "langkah": {
+                "B1": "Terima kasih atas pandangan tadi. Pada hemat saya, pihak sekolah turut membantu memperkukuh kepentingan amalan kitar semula.",
+                "I": "Sekolah wajar menganjurkan program kesedaran, kempen dan aktiviti kokurikulum yang berkaitan.",
+                "C": "Sebagai contoh, guru boleh menyelitkan pengajaran berkaitan kitar semula semasa sesi pembelajaran di dalam kelas.",
+                "A1": "Hal ini demikian kerana pendedahan awal di sekolah dapat membentuk kefahaman dan sikap positif murid.",
+                "R": "Oleh itu, peranan sekolah amat penting dalam melahirkan generasi yang berpengetahuan dan bertanggungjawab.",
+                "A2": "Calon D, bagaimanakah pula peranan masyarakat setempat?"
+              }
+            },
+            {
+              "id": "t4-s1-isi-4",
+              "calon": "Calon D",
+              "tajukIsi": "Kerjasama masyarakat setempat",
+              "kataKunci": [
+                "kitar semula",
+                "sisa pepejal",
+                "tapak pelupusan",
+                "sumber semula jadi",
+                "ekosistem"
+              ],
+              "langkah": {
+                "B1": "Selain pihak sekolah, saya berpendapat masyarakat setempat juga perlu berganding bahu dalam kepentingan amalan kitar semula.",
+                "I": "Penduduk hendaklah bekerjasama menjayakan aktiviti komuniti yang menyokong matlamat ini.",
+                "C": "Contohnya, persatuan penduduk boleh mengadakan program gotong-royong, ceramah atau kempen kesedaran.",
+                "A1": "Hal ini berlaku demikian kerana penglibatan masyarakat mewujudkan suasana yang saling menyokong.",
+                "R": "Jelaslah bahawa kerjasama komuniti dapat mempercepat pencapaian matlamat bersama.",
+                "A2": "Calon E, sebagai penutup, apakah peranan media massa dan pihak berkuasa pula?"
+              }
+            },
+            {
+              "id": "t4-s1-isi-5",
+              "calon": "Calon E",
+              "tajukIsi": "Peranan media massa dan pihak kerajaan",
+              "kataKunci": [
+                "kitar semula",
+                "sisa pepejal",
+                "tapak pelupusan",
+                "sumber semula jadi",
+                "ekosistem"
+              ],
+              "langkah": {
+                "B1": "Terima kasih, Calon D. Pada pendapat saya, media massa dan pihak kerajaan turut memainkan peranan penting.",
+                "I": "Pihak kerajaan dan media massa hendaklah menyebarluaskan maklumat serta menyediakan sokongan yang menyeluruh.",
+                "C": "Misalnya, kempen melalui televisyen, media sosial dan dasar yang berkesan dapat meningkatkan kesedaran rakyat.",
+                "A1": "Hal ini demikian kerana capaian media yang luas mampu mempengaruhi masyarakat daripada pelbagai peringkat umur.",
+                "R": "Kesimpulannya, usaha bersepadu semua pihak amat penting bagi menjayakan kepentingan amalan kitar semula.",
+                "A2": "Secara keseluruhannya, kerjasama individu, keluarga, sekolah, masyarakat dan kerajaan dapat memastikan matlamat ini tercapai dengan jayanya."
+              }
             }
           ]
         },
@@ -1658,6 +2038,86 @@
                 "R": "Jelaslah bahawa penggunaan tenaga boleh diperbaharui merupakan langkah penting untuk menjamin kelestarian tenaga.",
                 "A2": "Calon B, selain menggunakan tenaga alternatif, apakah amalan harian yang boleh dilakukan oleh masyarakat untuk menjimatkan tenaga?"
               }
+            },
+            {
+              "id": "t4-s2-isi-2",
+              "calon": "Calon B",
+              "tajukIsi": "Peranan ibu bapa dan keluarga dalam mengurangkan sumber tenaga tidak boleh diperbaharui",
+              "kataKunci": [
+                "tenaga boleh diperbaharui",
+                "panel solar",
+                "bahan api fosil",
+                "mentol LED",
+                "pengangkutan awam"
+              ],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan rakan tadi. Pada pandangan saya, ibu bapa juga berperanan besar dalam mengurangkan sumber tenaga tidak boleh diperbaharui.",
+                "I": "Ibu bapa perlulah mendidik anak-anak dan menjadi suri teladan yang baik sejak kecil.",
+                "C": "Misalnya, ibu bapa boleh membimbing serta melibatkan anak-anak dalam aktiviti harian yang bermanfaat.",
+                "A1": "Hal ini dikatakan demikian kerana anak-anak mudah mencontohi tingkah laku dan amalan keluarga mereka.",
+                "R": "Tegasnya, sokongan keluarga mampu mengukuhkan amalan baik ini secara berterusan.",
+                "A2": "Calon C, selain keluarga, apakah peranan pihak sekolah pula?"
+              }
+            },
+            {
+              "id": "t4-s2-isi-3",
+              "calon": "Calon C",
+              "tajukIsi": "Peranan pihak sekolah dan guru",
+              "kataKunci": [
+                "tenaga boleh diperbaharui",
+                "panel solar",
+                "bahan api fosil",
+                "mentol LED",
+                "pengangkutan awam"
+              ],
+              "langkah": {
+                "B1": "Terima kasih atas pandangan tadi. Pada hemat saya, pihak sekolah turut membantu memperkukuh mengurangkan sumber tenaga tidak boleh diperbaharui.",
+                "I": "Sekolah wajar menganjurkan program kesedaran, kempen dan aktiviti kokurikulum yang berkaitan.",
+                "C": "Sebagai contoh, guru boleh menyelitkan pengajaran berkaitan tenaga boleh diperbaharui semasa sesi pembelajaran di dalam kelas.",
+                "A1": "Hal ini demikian kerana pendedahan awal di sekolah dapat membentuk kefahaman dan sikap positif murid.",
+                "R": "Oleh itu, peranan sekolah amat penting dalam melahirkan generasi yang berpengetahuan dan bertanggungjawab.",
+                "A2": "Calon D, bagaimanakah pula peranan masyarakat setempat?"
+              }
+            },
+            {
+              "id": "t4-s2-isi-4",
+              "calon": "Calon D",
+              "tajukIsi": "Kerjasama masyarakat setempat",
+              "kataKunci": [
+                "tenaga boleh diperbaharui",
+                "panel solar",
+                "bahan api fosil",
+                "mentol LED",
+                "pengangkutan awam"
+              ],
+              "langkah": {
+                "B1": "Selain pihak sekolah, saya berpendapat masyarakat setempat juga perlu berganding bahu dalam mengurangkan sumber tenaga tidak boleh diperbaharui.",
+                "I": "Penduduk hendaklah bekerjasama menjayakan aktiviti komuniti yang menyokong matlamat ini.",
+                "C": "Contohnya, persatuan penduduk boleh mengadakan program gotong-royong, ceramah atau kempen kesedaran.",
+                "A1": "Hal ini berlaku demikian kerana penglibatan masyarakat mewujudkan suasana yang saling menyokong.",
+                "R": "Jelaslah bahawa kerjasama komuniti dapat mempercepat pencapaian matlamat bersama.",
+                "A2": "Calon E, sebagai penutup, apakah peranan media massa dan pihak berkuasa pula?"
+              }
+            },
+            {
+              "id": "t4-s2-isi-5",
+              "calon": "Calon E",
+              "tajukIsi": "Peranan media massa dan pihak kerajaan",
+              "kataKunci": [
+                "tenaga boleh diperbaharui",
+                "panel solar",
+                "bahan api fosil",
+                "mentol LED",
+                "pengangkutan awam"
+              ],
+              "langkah": {
+                "B1": "Terima kasih, Calon D. Pada pendapat saya, media massa dan pihak kerajaan turut memainkan peranan penting.",
+                "I": "Pihak kerajaan dan media massa hendaklah menyebarluaskan maklumat serta menyediakan sokongan yang menyeluruh.",
+                "C": "Misalnya, kempen melalui televisyen, media sosial dan dasar yang berkesan dapat meningkatkan kesedaran rakyat.",
+                "A1": "Hal ini demikian kerana capaian media yang luas mampu mempengaruhi masyarakat daripada pelbagai peringkat umur.",
+                "R": "Kesimpulannya, usaha bersepadu semua pihak amat penting bagi menjayakan mengurangkan sumber tenaga tidak boleh diperbaharui.",
+                "A2": "Secara keseluruhannya, kerjasama individu, keluarga, sekolah, masyarakat dan kerajaan dapat memastikan matlamat ini tercapai dengan jayanya."
+              }
             }
           ]
         },
@@ -1694,6 +2154,86 @@
                 "A1": "Hal ini demikian kerana aktiviti perindustrian dan pembakaran bahan api fosil menyumbang kepada peningkatan gas rumah hijau yang menyebabkan pemanasan global.",
                 "R": "Jelaslah bahawa dasar yang tegas dan penguatkuasaan yang berkesan dapat membantu mengawal faktor penyumbang perubahan iklim.",
                 "A2": "Calon B, selain penguatkuasaan undang-undang, apakah usaha kerajaan untuk menggalakkan penggunaan teknologi yang lebih mesra alam?"
+              }
+            },
+            {
+              "id": "t4-s3-isi-2",
+              "calon": "Calon B",
+              "tajukIsi": "Peranan ibu bapa dan keluarga dalam peranan semua pihak menangani perubahan iklim",
+              "kataKunci": [
+                "perubahan iklim",
+                "gas rumah hijau",
+                "rendah karbon",
+                "tanggungjawab sosial korporat",
+                "pemanasan global"
+              ],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan rakan tadi. Pada pandangan saya, ibu bapa juga berperanan besar dalam peranan semua pihak menangani perubahan iklim.",
+                "I": "Ibu bapa perlulah mendidik anak-anak dan menjadi suri teladan yang baik sejak kecil.",
+                "C": "Misalnya, ibu bapa boleh membimbing serta melibatkan anak-anak dalam aktiviti harian yang bermanfaat.",
+                "A1": "Hal ini dikatakan demikian kerana anak-anak mudah mencontohi tingkah laku dan amalan keluarga mereka.",
+                "R": "Tegasnya, sokongan keluarga mampu mengukuhkan amalan baik ini secara berterusan.",
+                "A2": "Calon C, selain keluarga, apakah peranan pihak sekolah pula?"
+              }
+            },
+            {
+              "id": "t4-s3-isi-3",
+              "calon": "Calon C",
+              "tajukIsi": "Peranan pihak sekolah dan guru",
+              "kataKunci": [
+                "perubahan iklim",
+                "gas rumah hijau",
+                "rendah karbon",
+                "tanggungjawab sosial korporat",
+                "pemanasan global"
+              ],
+              "langkah": {
+                "B1": "Terima kasih atas pandangan tadi. Pada hemat saya, pihak sekolah turut membantu memperkukuh peranan semua pihak menangani perubahan iklim.",
+                "I": "Sekolah wajar menganjurkan program kesedaran, kempen dan aktiviti kokurikulum yang berkaitan.",
+                "C": "Sebagai contoh, guru boleh menyelitkan pengajaran berkaitan perubahan iklim semasa sesi pembelajaran di dalam kelas.",
+                "A1": "Hal ini demikian kerana pendedahan awal di sekolah dapat membentuk kefahaman dan sikap positif murid.",
+                "R": "Oleh itu, peranan sekolah amat penting dalam melahirkan generasi yang berpengetahuan dan bertanggungjawab.",
+                "A2": "Calon D, bagaimanakah pula peranan masyarakat setempat?"
+              }
+            },
+            {
+              "id": "t4-s3-isi-4",
+              "calon": "Calon D",
+              "tajukIsi": "Kerjasama masyarakat setempat",
+              "kataKunci": [
+                "perubahan iklim",
+                "gas rumah hijau",
+                "rendah karbon",
+                "tanggungjawab sosial korporat",
+                "pemanasan global"
+              ],
+              "langkah": {
+                "B1": "Selain pihak sekolah, saya berpendapat masyarakat setempat juga perlu berganding bahu dalam peranan semua pihak menangani perubahan iklim.",
+                "I": "Penduduk hendaklah bekerjasama menjayakan aktiviti komuniti yang menyokong matlamat ini.",
+                "C": "Contohnya, persatuan penduduk boleh mengadakan program gotong-royong, ceramah atau kempen kesedaran.",
+                "A1": "Hal ini berlaku demikian kerana penglibatan masyarakat mewujudkan suasana yang saling menyokong.",
+                "R": "Jelaslah bahawa kerjasama komuniti dapat mempercepat pencapaian matlamat bersama.",
+                "A2": "Calon E, sebagai penutup, apakah peranan media massa dan pihak berkuasa pula?"
+              }
+            },
+            {
+              "id": "t4-s3-isi-5",
+              "calon": "Calon E",
+              "tajukIsi": "Peranan media massa dan pihak kerajaan",
+              "kataKunci": [
+                "perubahan iklim",
+                "gas rumah hijau",
+                "rendah karbon",
+                "tanggungjawab sosial korporat",
+                "pemanasan global"
+              ],
+              "langkah": {
+                "B1": "Terima kasih, Calon D. Pada pendapat saya, media massa dan pihak kerajaan turut memainkan peranan penting.",
+                "I": "Pihak kerajaan dan media massa hendaklah menyebarluaskan maklumat serta menyediakan sokongan yang menyeluruh.",
+                "C": "Misalnya, kempen melalui televisyen, media sosial dan dasar yang berkesan dapat meningkatkan kesedaran rakyat.",
+                "A1": "Hal ini demikian kerana capaian media yang luas mampu mempengaruhi masyarakat daripada pelbagai peringkat umur.",
+                "R": "Kesimpulannya, usaha bersepadu semua pihak amat penting bagi menjayakan peranan semua pihak menangani perubahan iklim.",
+                "A2": "Secara keseluruhannya, kerjasama individu, keluarga, sekolah, masyarakat dan kerajaan dapat memastikan matlamat ini tercapai dengan jayanya."
               }
             }
           ]
@@ -2098,6 +2638,86 @@
                 "R": "Jadi, pilihan kita sebagai pembeli turut menyokong mata pencarian keluarga setempat.",
                 "A2": "Calon B, jika tempahan kek semakin banyak, siapakah lagi yang mungkin mendapat manfaat?"
               }
+            },
+            {
+              "id": "t5-s1-isi-2",
+              "calon": "Calon B",
+              "tajukIsi": "Peranan ibu bapa dan keluarga dalam faedah pembelian barangan keluaran tempatan",
+              "kataKunci": [
+                "barangan tempatan",
+                "pengusaha tempatan",
+                "peluang pekerjaan",
+                "khidmat selepas jualan",
+                "kemahiran tradisional"
+              ],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan rakan tadi. Pada pandangan saya, ibu bapa juga berperanan besar dalam faedah pembelian barangan keluaran tempatan.",
+                "I": "Ibu bapa perlulah mendidik anak-anak dan menjadi suri teladan yang baik sejak kecil.",
+                "C": "Misalnya, ibu bapa boleh membimbing serta melibatkan anak-anak dalam aktiviti harian yang bermanfaat.",
+                "A1": "Hal ini dikatakan demikian kerana anak-anak mudah mencontohi tingkah laku dan amalan keluarga mereka.",
+                "R": "Tegasnya, sokongan keluarga mampu mengukuhkan amalan baik ini secara berterusan.",
+                "A2": "Calon C, selain keluarga, apakah peranan pihak sekolah pula?"
+              }
+            },
+            {
+              "id": "t5-s1-isi-3",
+              "calon": "Calon C",
+              "tajukIsi": "Peranan pihak sekolah dan guru",
+              "kataKunci": [
+                "barangan tempatan",
+                "pengusaha tempatan",
+                "peluang pekerjaan",
+                "khidmat selepas jualan",
+                "kemahiran tradisional"
+              ],
+              "langkah": {
+                "B1": "Terima kasih atas pandangan tadi. Pada hemat saya, pihak sekolah turut membantu memperkukuh faedah pembelian barangan keluaran tempatan.",
+                "I": "Sekolah wajar menganjurkan program kesedaran, kempen dan aktiviti kokurikulum yang berkaitan.",
+                "C": "Sebagai contoh, guru boleh menyelitkan pengajaran berkaitan barangan tempatan semasa sesi pembelajaran di dalam kelas.",
+                "A1": "Hal ini demikian kerana pendedahan awal di sekolah dapat membentuk kefahaman dan sikap positif murid.",
+                "R": "Oleh itu, peranan sekolah amat penting dalam melahirkan generasi yang berpengetahuan dan bertanggungjawab.",
+                "A2": "Calon D, bagaimanakah pula peranan masyarakat setempat?"
+              }
+            },
+            {
+              "id": "t5-s1-isi-4",
+              "calon": "Calon D",
+              "tajukIsi": "Kerjasama masyarakat setempat",
+              "kataKunci": [
+                "barangan tempatan",
+                "pengusaha tempatan",
+                "peluang pekerjaan",
+                "khidmat selepas jualan",
+                "kemahiran tradisional"
+              ],
+              "langkah": {
+                "B1": "Selain pihak sekolah, saya berpendapat masyarakat setempat juga perlu berganding bahu dalam faedah pembelian barangan keluaran tempatan.",
+                "I": "Penduduk hendaklah bekerjasama menjayakan aktiviti komuniti yang menyokong matlamat ini.",
+                "C": "Contohnya, persatuan penduduk boleh mengadakan program gotong-royong, ceramah atau kempen kesedaran.",
+                "A1": "Hal ini berlaku demikian kerana penglibatan masyarakat mewujudkan suasana yang saling menyokong.",
+                "R": "Jelaslah bahawa kerjasama komuniti dapat mempercepat pencapaian matlamat bersama.",
+                "A2": "Calon E, sebagai penutup, apakah peranan media massa dan pihak berkuasa pula?"
+              }
+            },
+            {
+              "id": "t5-s1-isi-5",
+              "calon": "Calon E",
+              "tajukIsi": "Peranan media massa dan pihak kerajaan",
+              "kataKunci": [
+                "barangan tempatan",
+                "pengusaha tempatan",
+                "peluang pekerjaan",
+                "khidmat selepas jualan",
+                "kemahiran tradisional"
+              ],
+              "langkah": {
+                "B1": "Terima kasih, Calon D. Pada pendapat saya, media massa dan pihak kerajaan turut memainkan peranan penting.",
+                "I": "Pihak kerajaan dan media massa hendaklah menyebarluaskan maklumat serta menyediakan sokongan yang menyeluruh.",
+                "C": "Misalnya, kempen melalui televisyen, media sosial dan dasar yang berkesan dapat meningkatkan kesedaran rakyat.",
+                "A1": "Hal ini demikian kerana capaian media yang luas mampu mempengaruhi masyarakat daripada pelbagai peringkat umur.",
+                "R": "Kesimpulannya, usaha bersepadu semua pihak amat penting bagi menjayakan faedah pembelian barangan keluaran tempatan.",
+                "A2": "Secara keseluruhannya, kerjasama individu, keluarga, sekolah, masyarakat dan kerajaan dapat memastikan matlamat ini tercapai dengan jayanya."
+              }
             }
           ]
         },
@@ -2135,6 +2755,86 @@
                 "R": "Tinjauan awal mengurangkan risiko menghasilkan terlalu banyak barang yang sukar dijual.",
                 "A2": "Calon B, selepas mengetahui harga yang sanggup dibayar oleh rakan, bagaimana kita menentukan harga jualan yang sesuai?"
               }
+            },
+            {
+              "id": "t5-s2-isi-2",
+              "calon": "Calon B",
+              "tajukIsi": "Peranan ibu bapa dan keluarga dalam persediaan hari keusahawanan sekolah",
+              "kataKunci": [
+                "permintaan pelanggan",
+                "modal",
+                "menguji sampel",
+                "promosi",
+                "pembahagian tugas"
+              ],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan rakan tadi. Pada pandangan saya, ibu bapa juga berperanan besar dalam persediaan hari keusahawanan sekolah.",
+                "I": "Ibu bapa perlulah mendidik anak-anak dan menjadi suri teladan yang baik sejak kecil.",
+                "C": "Misalnya, ibu bapa boleh membimbing serta melibatkan anak-anak dalam aktiviti harian yang bermanfaat.",
+                "A1": "Hal ini dikatakan demikian kerana anak-anak mudah mencontohi tingkah laku dan amalan keluarga mereka.",
+                "R": "Tegasnya, sokongan keluarga mampu mengukuhkan amalan baik ini secara berterusan.",
+                "A2": "Calon C, selain keluarga, apakah peranan pihak sekolah pula?"
+              }
+            },
+            {
+              "id": "t5-s2-isi-3",
+              "calon": "Calon C",
+              "tajukIsi": "Peranan pihak sekolah dan guru",
+              "kataKunci": [
+                "permintaan pelanggan",
+                "modal",
+                "menguji sampel",
+                "promosi",
+                "pembahagian tugas"
+              ],
+              "langkah": {
+                "B1": "Terima kasih atas pandangan tadi. Pada hemat saya, pihak sekolah turut membantu memperkukuh persediaan hari keusahawanan sekolah.",
+                "I": "Sekolah wajar menganjurkan program kesedaran, kempen dan aktiviti kokurikulum yang berkaitan.",
+                "C": "Sebagai contoh, guru boleh menyelitkan pengajaran berkaitan permintaan pelanggan semasa sesi pembelajaran di dalam kelas.",
+                "A1": "Hal ini demikian kerana pendedahan awal di sekolah dapat membentuk kefahaman dan sikap positif murid.",
+                "R": "Oleh itu, peranan sekolah amat penting dalam melahirkan generasi yang berpengetahuan dan bertanggungjawab.",
+                "A2": "Calon D, bagaimanakah pula peranan masyarakat setempat?"
+              }
+            },
+            {
+              "id": "t5-s2-isi-4",
+              "calon": "Calon D",
+              "tajukIsi": "Kerjasama masyarakat setempat",
+              "kataKunci": [
+                "permintaan pelanggan",
+                "modal",
+                "menguji sampel",
+                "promosi",
+                "pembahagian tugas"
+              ],
+              "langkah": {
+                "B1": "Selain pihak sekolah, saya berpendapat masyarakat setempat juga perlu berganding bahu dalam persediaan hari keusahawanan sekolah.",
+                "I": "Penduduk hendaklah bekerjasama menjayakan aktiviti komuniti yang menyokong matlamat ini.",
+                "C": "Contohnya, persatuan penduduk boleh mengadakan program gotong-royong, ceramah atau kempen kesedaran.",
+                "A1": "Hal ini berlaku demikian kerana penglibatan masyarakat mewujudkan suasana yang saling menyokong.",
+                "R": "Jelaslah bahawa kerjasama komuniti dapat mempercepat pencapaian matlamat bersama.",
+                "A2": "Calon E, sebagai penutup, apakah peranan media massa dan pihak berkuasa pula?"
+              }
+            },
+            {
+              "id": "t5-s2-isi-5",
+              "calon": "Calon E",
+              "tajukIsi": "Peranan media massa dan pihak kerajaan",
+              "kataKunci": [
+                "permintaan pelanggan",
+                "modal",
+                "menguji sampel",
+                "promosi",
+                "pembahagian tugas"
+              ],
+              "langkah": {
+                "B1": "Terima kasih, Calon D. Pada pendapat saya, media massa dan pihak kerajaan turut memainkan peranan penting.",
+                "I": "Pihak kerajaan dan media massa hendaklah menyebarluaskan maklumat serta menyediakan sokongan yang menyeluruh.",
+                "C": "Misalnya, kempen melalui televisyen, media sosial dan dasar yang berkesan dapat meningkatkan kesedaran rakyat.",
+                "A1": "Hal ini demikian kerana capaian media yang luas mampu mempengaruhi masyarakat daripada pelbagai peringkat umur.",
+                "R": "Kesimpulannya, usaha bersepadu semua pihak amat penting bagi menjayakan persediaan hari keusahawanan sekolah.",
+                "A2": "Secara keseluruhannya, kerjasama individu, keluarga, sekolah, masyarakat dan kerajaan dapat memastikan matlamat ini tercapai dengan jayanya."
+              }
             }
           ]
         },
@@ -2171,6 +2871,86 @@
                 "A1": "Jumlah mingguan itu membantu kita memutuskan sama ada mahu mengurangkan pembelian minuman pada minggu berikutnya.",
                 "R": "Rekod digital berguna apabila kita menggunakannya untuk mengubah keputusan belanja.",
                 "A2": "Calon B, selain menyemak wang yang sudah dibelanjakan, bagaimana kita boleh merancang belanja lebih awal?"
+              }
+            },
+            {
+              "id": "t5-s3-isi-2",
+              "calon": "Calon B",
+              "tajukIsi": "Peranan ibu bapa dan keluarga dalam dompet elektronik & pengurusan wang saku remaja",
+              "kataKunci": [
+                "dompet elektronik",
+                "rekod transaksi",
+                "corak belanja",
+                "had tambah nilai",
+                "baucar promosi"
+              ],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan rakan tadi. Pada pandangan saya, ibu bapa juga berperanan besar dalam dompet elektronik & pengurusan wang saku remaja.",
+                "I": "Ibu bapa perlulah mendidik anak-anak dan menjadi suri teladan yang baik sejak kecil.",
+                "C": "Misalnya, ibu bapa boleh membimbing serta melibatkan anak-anak dalam aktiviti harian yang bermanfaat.",
+                "A1": "Hal ini dikatakan demikian kerana anak-anak mudah mencontohi tingkah laku dan amalan keluarga mereka.",
+                "R": "Tegasnya, sokongan keluarga mampu mengukuhkan amalan baik ini secara berterusan.",
+                "A2": "Calon C, selain keluarga, apakah peranan pihak sekolah pula?"
+              }
+            },
+            {
+              "id": "t5-s3-isi-3",
+              "calon": "Calon C",
+              "tajukIsi": "Peranan pihak sekolah dan guru",
+              "kataKunci": [
+                "dompet elektronik",
+                "rekod transaksi",
+                "corak belanja",
+                "had tambah nilai",
+                "baucar promosi"
+              ],
+              "langkah": {
+                "B1": "Terima kasih atas pandangan tadi. Pada hemat saya, pihak sekolah turut membantu memperkukuh dompet elektronik & pengurusan wang saku remaja.",
+                "I": "Sekolah wajar menganjurkan program kesedaran, kempen dan aktiviti kokurikulum yang berkaitan.",
+                "C": "Sebagai contoh, guru boleh menyelitkan pengajaran berkaitan dompet elektronik semasa sesi pembelajaran di dalam kelas.",
+                "A1": "Hal ini demikian kerana pendedahan awal di sekolah dapat membentuk kefahaman dan sikap positif murid.",
+                "R": "Oleh itu, peranan sekolah amat penting dalam melahirkan generasi yang berpengetahuan dan bertanggungjawab.",
+                "A2": "Calon D, bagaimanakah pula peranan masyarakat setempat?"
+              }
+            },
+            {
+              "id": "t5-s3-isi-4",
+              "calon": "Calon D",
+              "tajukIsi": "Kerjasama masyarakat setempat",
+              "kataKunci": [
+                "dompet elektronik",
+                "rekod transaksi",
+                "corak belanja",
+                "had tambah nilai",
+                "baucar promosi"
+              ],
+              "langkah": {
+                "B1": "Selain pihak sekolah, saya berpendapat masyarakat setempat juga perlu berganding bahu dalam dompet elektronik & pengurusan wang saku remaja.",
+                "I": "Penduduk hendaklah bekerjasama menjayakan aktiviti komuniti yang menyokong matlamat ini.",
+                "C": "Contohnya, persatuan penduduk boleh mengadakan program gotong-royong, ceramah atau kempen kesedaran.",
+                "A1": "Hal ini berlaku demikian kerana penglibatan masyarakat mewujudkan suasana yang saling menyokong.",
+                "R": "Jelaslah bahawa kerjasama komuniti dapat mempercepat pencapaian matlamat bersama.",
+                "A2": "Calon E, sebagai penutup, apakah peranan media massa dan pihak berkuasa pula?"
+              }
+            },
+            {
+              "id": "t5-s3-isi-5",
+              "calon": "Calon E",
+              "tajukIsi": "Peranan media massa dan pihak kerajaan",
+              "kataKunci": [
+                "dompet elektronik",
+                "rekod transaksi",
+                "corak belanja",
+                "had tambah nilai",
+                "baucar promosi"
+              ],
+              "langkah": {
+                "B1": "Terima kasih, Calon D. Pada pendapat saya, media massa dan pihak kerajaan turut memainkan peranan penting.",
+                "I": "Pihak kerajaan dan media massa hendaklah menyebarluaskan maklumat serta menyediakan sokongan yang menyeluruh.",
+                "C": "Misalnya, kempen melalui televisyen, media sosial dan dasar yang berkesan dapat meningkatkan kesedaran rakyat.",
+                "A1": "Hal ini demikian kerana capaian media yang luas mampu mempengaruhi masyarakat daripada pelbagai peringkat umur.",
+                "R": "Kesimpulannya, usaha bersepadu semua pihak amat penting bagi menjayakan dompet elektronik & pengurusan wang saku remaja.",
+                "A2": "Secara keseluruhannya, kerjasama individu, keluarga, sekolah, masyarakat dan kerajaan dapat memastikan matlamat ini tercapai dengan jayanya."
               }
             }
           ]
@@ -2693,6 +3473,86 @@
                 "R": "Jelaslah bahawa penguasaan kemahiran digital dapat meningkatkan daya saing individu dalam pasaran pekerjaan.",
                 "A2": "Calon B, selain meningkatkan peluang mendapatkan pekerjaan, apakah manfaat kemahiran digital terhadap produktiviti seseorang pekerja?"
               }
+            },
+            {
+              "id": "t6-s2-isi-2",
+              "calon": "Calon B",
+              "tajukIsi": "Peranan ibu bapa dan keluarga dalam kepentingan penguasaan kemahiran digital",
+              "kataKunci": [
+                "kemahiran digital",
+                "kebolehpasaran graduan",
+                "produktiviti",
+                "kecerdasan buatan",
+                "e-dagang"
+              ],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan rakan tadi. Pada pandangan saya, ibu bapa juga berperanan besar dalam kepentingan penguasaan kemahiran digital.",
+                "I": "Ibu bapa perlulah mendidik anak-anak dan menjadi suri teladan yang baik sejak kecil.",
+                "C": "Misalnya, ibu bapa boleh membimbing serta melibatkan anak-anak dalam aktiviti harian yang bermanfaat.",
+                "A1": "Hal ini dikatakan demikian kerana anak-anak mudah mencontohi tingkah laku dan amalan keluarga mereka.",
+                "R": "Tegasnya, sokongan keluarga mampu mengukuhkan amalan baik ini secara berterusan.",
+                "A2": "Calon C, selain keluarga, apakah peranan pihak sekolah pula?"
+              }
+            },
+            {
+              "id": "t6-s2-isi-3",
+              "calon": "Calon C",
+              "tajukIsi": "Peranan pihak sekolah dan guru",
+              "kataKunci": [
+                "kemahiran digital",
+                "kebolehpasaran graduan",
+                "produktiviti",
+                "kecerdasan buatan",
+                "e-dagang"
+              ],
+              "langkah": {
+                "B1": "Terima kasih atas pandangan tadi. Pada hemat saya, pihak sekolah turut membantu memperkukuh kepentingan penguasaan kemahiran digital.",
+                "I": "Sekolah wajar menganjurkan program kesedaran, kempen dan aktiviti kokurikulum yang berkaitan.",
+                "C": "Sebagai contoh, guru boleh menyelitkan pengajaran berkaitan kemahiran digital semasa sesi pembelajaran di dalam kelas.",
+                "A1": "Hal ini demikian kerana pendedahan awal di sekolah dapat membentuk kefahaman dan sikap positif murid.",
+                "R": "Oleh itu, peranan sekolah amat penting dalam melahirkan generasi yang berpengetahuan dan bertanggungjawab.",
+                "A2": "Calon D, bagaimanakah pula peranan masyarakat setempat?"
+              }
+            },
+            {
+              "id": "t6-s2-isi-4",
+              "calon": "Calon D",
+              "tajukIsi": "Kerjasama masyarakat setempat",
+              "kataKunci": [
+                "kemahiran digital",
+                "kebolehpasaran graduan",
+                "produktiviti",
+                "kecerdasan buatan",
+                "e-dagang"
+              ],
+              "langkah": {
+                "B1": "Selain pihak sekolah, saya berpendapat masyarakat setempat juga perlu berganding bahu dalam kepentingan penguasaan kemahiran digital.",
+                "I": "Penduduk hendaklah bekerjasama menjayakan aktiviti komuniti yang menyokong matlamat ini.",
+                "C": "Contohnya, persatuan penduduk boleh mengadakan program gotong-royong, ceramah atau kempen kesedaran.",
+                "A1": "Hal ini berlaku demikian kerana penglibatan masyarakat mewujudkan suasana yang saling menyokong.",
+                "R": "Jelaslah bahawa kerjasama komuniti dapat mempercepat pencapaian matlamat bersama.",
+                "A2": "Calon E, sebagai penutup, apakah peranan media massa dan pihak berkuasa pula?"
+              }
+            },
+            {
+              "id": "t6-s2-isi-5",
+              "calon": "Calon E",
+              "tajukIsi": "Peranan media massa dan pihak kerajaan",
+              "kataKunci": [
+                "kemahiran digital",
+                "kebolehpasaran graduan",
+                "produktiviti",
+                "kecerdasan buatan",
+                "e-dagang"
+              ],
+              "langkah": {
+                "B1": "Terima kasih, Calon D. Pada pendapat saya, media massa dan pihak kerajaan turut memainkan peranan penting.",
+                "I": "Pihak kerajaan dan media massa hendaklah menyebarluaskan maklumat serta menyediakan sokongan yang menyeluruh.",
+                "C": "Misalnya, kempen melalui televisyen, media sosial dan dasar yang berkesan dapat meningkatkan kesedaran rakyat.",
+                "A1": "Hal ini demikian kerana capaian media yang luas mampu mempengaruhi masyarakat daripada pelbagai peringkat umur.",
+                "R": "Kesimpulannya, usaha bersepadu semua pihak amat penting bagi menjayakan kepentingan penguasaan kemahiran digital.",
+                "A2": "Secara keseluruhannya, kerjasama individu, keluarga, sekolah, masyarakat dan kerajaan dapat memastikan matlamat ini tercapai dengan jayanya."
+              }
             }
           ]
         },
@@ -2729,6 +3589,86 @@
                 "A1": "Hal ini demikian kerana majikan cenderung memilih calon yang mempunyai kelayakan dan pengetahuan yang bersesuaian dengan skop pekerjaan yang ditawarkan.",
                 "R": "Jelaslah bahawa ketidakpadanan kelayakan akademik dengan kehendak industri boleh menyukarkan graduan mendapatkan pekerjaan.",
                 "A2": "Calon B, selain ketidakpadanan kelayakan akademik, apakah kelemahan lain yang menyebabkan graduan kurang mendapat perhatian majikan?"
+              }
+            },
+            {
+              "id": "t6-s3-isi-2",
+              "calon": "Calon B",
+              "tajukIsi": "Peranan ibu bapa dan keluarga dalam faktor pengangguran dalam kalangan graduan",
+              "kataKunci": [
+                "ketidakpadanan kelayakan",
+                "kemahiran insaniah",
+                "latihan industri",
+                "memilih pekerjaan",
+                "persaingan sengit"
+              ],
+              "langkah": {
+                "B1": "Saya bersetuju dengan pandangan rakan tadi. Pada pandangan saya, ibu bapa juga berperanan besar dalam faktor pengangguran dalam kalangan graduan.",
+                "I": "Ibu bapa perlulah mendidik anak-anak dan menjadi suri teladan yang baik sejak kecil.",
+                "C": "Misalnya, ibu bapa boleh membimbing serta melibatkan anak-anak dalam aktiviti harian yang bermanfaat.",
+                "A1": "Hal ini dikatakan demikian kerana anak-anak mudah mencontohi tingkah laku dan amalan keluarga mereka.",
+                "R": "Tegasnya, sokongan keluarga mampu mengukuhkan amalan baik ini secara berterusan.",
+                "A2": "Calon C, selain keluarga, apakah peranan pihak sekolah pula?"
+              }
+            },
+            {
+              "id": "t6-s3-isi-3",
+              "calon": "Calon C",
+              "tajukIsi": "Peranan pihak sekolah dan guru",
+              "kataKunci": [
+                "ketidakpadanan kelayakan",
+                "kemahiran insaniah",
+                "latihan industri",
+                "memilih pekerjaan",
+                "persaingan sengit"
+              ],
+              "langkah": {
+                "B1": "Terima kasih atas pandangan tadi. Pada hemat saya, pihak sekolah turut membantu memperkukuh faktor pengangguran dalam kalangan graduan.",
+                "I": "Sekolah wajar menganjurkan program kesedaran, kempen dan aktiviti kokurikulum yang berkaitan.",
+                "C": "Sebagai contoh, guru boleh menyelitkan pengajaran berkaitan ketidakpadanan kelayakan semasa sesi pembelajaran di dalam kelas.",
+                "A1": "Hal ini demikian kerana pendedahan awal di sekolah dapat membentuk kefahaman dan sikap positif murid.",
+                "R": "Oleh itu, peranan sekolah amat penting dalam melahirkan generasi yang berpengetahuan dan bertanggungjawab.",
+                "A2": "Calon D, bagaimanakah pula peranan masyarakat setempat?"
+              }
+            },
+            {
+              "id": "t6-s3-isi-4",
+              "calon": "Calon D",
+              "tajukIsi": "Kerjasama masyarakat setempat",
+              "kataKunci": [
+                "ketidakpadanan kelayakan",
+                "kemahiran insaniah",
+                "latihan industri",
+                "memilih pekerjaan",
+                "persaingan sengit"
+              ],
+              "langkah": {
+                "B1": "Selain pihak sekolah, saya berpendapat masyarakat setempat juga perlu berganding bahu dalam faktor pengangguran dalam kalangan graduan.",
+                "I": "Penduduk hendaklah bekerjasama menjayakan aktiviti komuniti yang menyokong matlamat ini.",
+                "C": "Contohnya, persatuan penduduk boleh mengadakan program gotong-royong, ceramah atau kempen kesedaran.",
+                "A1": "Hal ini berlaku demikian kerana penglibatan masyarakat mewujudkan suasana yang saling menyokong.",
+                "R": "Jelaslah bahawa kerjasama komuniti dapat mempercepat pencapaian matlamat bersama.",
+                "A2": "Calon E, sebagai penutup, apakah peranan media massa dan pihak berkuasa pula?"
+              }
+            },
+            {
+              "id": "t6-s3-isi-5",
+              "calon": "Calon E",
+              "tajukIsi": "Peranan media massa dan pihak kerajaan",
+              "kataKunci": [
+                "ketidakpadanan kelayakan",
+                "kemahiran insaniah",
+                "latihan industri",
+                "memilih pekerjaan",
+                "persaingan sengit"
+              ],
+              "langkah": {
+                "B1": "Terima kasih, Calon D. Pada pendapat saya, media massa dan pihak kerajaan turut memainkan peranan penting.",
+                "I": "Pihak kerajaan dan media massa hendaklah menyebarluaskan maklumat serta menyediakan sokongan yang menyeluruh.",
+                "C": "Misalnya, kempen melalui televisyen, media sosial dan dasar yang berkesan dapat meningkatkan kesedaran rakyat.",
+                "A1": "Hal ini demikian kerana capaian media yang luas mampu mempengaruhi masyarakat daripada pelbagai peringkat umur.",
+                "R": "Kesimpulannya, usaha bersepadu semua pihak amat penting bagi menjayakan faktor pengangguran dalam kalangan graduan.",
+                "A2": "Secara keseluruhannya, kerjasama individu, keluarga, sekolah, masyarakat dan kerajaan dapat memastikan matlamat ini tercapai dengan jayanya."
               }
             }
           ]

@@ -70,6 +70,7 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
 
   const v = useVoiceEngine();
 
+  const [indeksIsi, setIndeksIsi] = useState(0);
   const [langkahAktif, setLangkahAktif] = useState<BicaraStepKey>('B1');
   const [percubaan, setPercubaan] = useState<StepAttempt[]>([]);
   const [audioPerLangkah, setAudioPerLangkah] = useState<Partial<Record<BicaraStepKey, string>>>({});
@@ -77,8 +78,12 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
   const [kendiri, setKendiri] = useState<BicaraStepKey[]>([]);
   const [modKendiri, setModKendiri] = useState(false);
 
-  // Ujian bertutur sentiasa menggunakan Isi 1 (Calon A) — pemilih calon telah dibuang.
-  const isi = soalan?.senaraiIsi[0];
+  // Set semula pilihan calon ke Calon A apabila soalan bertukar
+  useEffect(() => {
+    setIndeksIsi(0);
+  }, [soalan?.id]);
+
+  const isi = soalan?.senaraiIsi[indeksIsi] ?? soalan?.senaraiIsi[0];
   const aras = soalan?.aras ?? 'rendah';
   const modSkrip = aras === 'rendah' ? 'penuh' : 'kata-kunci';
 
@@ -234,6 +239,7 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
           markahAkhir: hasil.markahAkhir,
           bintang: hasil.bintang,
           gelaran: hasil.gelaran,
+          calonDipilih: isi.calon,
           pecahan: hasil.pecahan,
           markahKuiz: kuizMarkah[soalan.id],
           transkripLangkah,
@@ -248,11 +254,11 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
 
   const mainCalonSeterusnya = useCallback(async () => {
     if (!soalan || modSkrip !== 'kata-kunci') return;
-    const seterusnya = soalan.senaraiIsi[1];
+    const seterusnya = soalan.senaraiIsi[indeksIsi + 1];
     if (seterusnya) {
       await speakCalon(seterusnya.calon, `${seterusnya.langkah.B1} ${seterusnya.langkah.I}`);
     }
-  }, [soalan, modSkrip]);
+  }, [indeksIsi, soalan, modSkrip]);
 
   if (!tema || !soalan || !isi) {
     return (
@@ -293,7 +299,7 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
               <p className="max-w-xl text-sm font-semibold text-white">{soalan.tajukRingkas}</p>
             </div>
           </div>
-          {modPercubaan && (
+          {modPercubaan ? (
             <div className="flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white">
               <span
                 className={cn(
@@ -312,6 +318,40 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
                     : 'Mikrofon Aktif — Cuba Bercakap'
                   : 'Mod Percubaan (Tanpa Penalti Markah)'}
               </span>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5">
+              <span className="mr-1 text-[11px] font-bold uppercase tracking-wider text-white/80">
+                PILIH CALON:
+              </span>
+              {soalan.senaraiIsi.map((item, idx) => {
+                const huruf = item.calon.replace(/^Calon\s+/i, '') || String.fromCharCode(65 + idx);
+                const aktif = idx === indeksIsi;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      if (v.status === 'merakam') v.stop();
+                      v.reset();
+                      setIndeksIsi(idx);
+                      setLangkahAktif('B1');
+                      setPercubaan([]);
+                      setAudioPerLangkah({});
+                      setKeputusan(null);
+                    }}
+                    title={`${item.calon}: ${item.tajukIsi}`}
+                    className={cn(
+                      'flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold transition',
+                      aktif
+                        ? 'bg-gold text-royal-night shadow'
+                        : 'bg-white/10 text-white/85 hover:bg-white/20',
+                    )}
+                  >
+                    {huruf}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

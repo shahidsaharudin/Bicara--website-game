@@ -37,6 +37,7 @@ create table if not exists public.speaking_submissions (
   markah_akhir smallint not null default 0,
   bintang smallint not null default 0 check (bintang between 0 and 3),
   gelaran text not null default '',
+  calon_dipilih text,
   pecahan jsonb not null default '{}'::jsonb,
   markah_kuiz smallint,
   transkrip_langkah jsonb not null default '{}'::jsonb,

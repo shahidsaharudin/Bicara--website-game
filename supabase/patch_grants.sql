@@ -22,9 +22,11 @@ grant select, insert, update on public.profiles to authenticated;
 -- 3. Kemajuan murid (bintang & markah kuiz)
 grant select, insert, update on public.student_progress to authenticated;
 
--- 4. Rekod Ujian Bertutur & maklum balas cikgu (termasuk audio suara murid)
+-- 4. Rekod Ujian Bertutur & maklum balas cikgu (termasuk audio suara murid & calon pilihan)
 alter table public.speaking_submissions
   add column if not exists audio_langkah jsonb not null default '{}'::jsonb;
+alter table public.speaking_submissions
+  add column if not exists calon_dipilih text;
 grant select, insert, update on public.speaking_submissions to authenticated;
 
 -- 4b. Jadual Soalan Tersuai / Diubah Suai oleh Guru

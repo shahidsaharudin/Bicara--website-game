@@ -42,6 +42,7 @@ interface BarisRekodDb {
   markah_akhir: number;
   bintang: number;
   gelaran: string;
+  calon_dipilih?: string | null;
   pecahan: PecahanMarkah;
   markah_kuiz: number | null;
   transkrip_langkah: Partial<Record<BicaraStepKey, string>>;
@@ -78,6 +79,7 @@ function petaBarisKeRekod(row: BarisRekodDb): RekodUjianBertutur {
     markahAkhir: row.markah_akhir,
     bintang: Math.min(3, Math.max(0, row.bintang)) as Bintang,
     gelaran: row.gelaran,
+    calonDipilih: row.calon_dipilih ?? (row.gelaran.match(/Calon\s+[A-E]/i)?.[0] || undefined),
     pecahan: row.pecahan ?? { struktur: 0, wacana: 0, isi: 0, kelancaran: 0 },
     markahKuiz: row.markah_kuiz ?? undefined,
     transkripLangkah: row.transkrip_langkah ?? {},
@@ -395,6 +397,7 @@ export interface InputRekodBertutur {
   markahAkhir: number;
   bintang: Bintang;
   gelaran: string;
+  calonDipilih?: string;
   pecahan: PecahanMarkah;
   markahKuiz?: number;
   transkripLangkah: Partial<Record<BicaraStepKey, string>>;
@@ -489,15 +492,32 @@ export async function simpanRekodBertuturSupabase(
     };
     let { data, error } = await supabase
       .from('speaking_submissions')
-      .update({ ...muatanKemaskini, audio_langkah: input.audioLangkah ?? {} })
+      .update({
+        ...muatanKemaskini,
+        audio_langkah: input.audioLangkah ?? {},
+        calon_dipilih: input.calonDipilih ?? null,
+      })
       .eq('id', sediaAda.id)
       .select('*')
       .single();
 
-    if (error && error.message.toLowerCase().includes('audio_langkah')) {
+    if (
+      error &&
+      (error.message.toLowerCase().includes('audio_langkah') ||
+        error.message.toLowerCase().includes('calon_dipilih'))
+    ) {
+      const gelaranSandaran = input.calonDipilih
+        ? `${input.gelaran} (${input.calonDipilih})`
+        : input.gelaran;
       ({ data, error } = await supabase
         .from('speaking_submissions')
-        .update(muatanKemaskini)
+        .update({
+          ...muatanKemaskini,
+          gelaran: gelaranSandaran,
+          ...(error.message.toLowerCase().includes('audio_langkah')
+            ? {}
+            : { audio_langkah: input.audioLangkah ?? {} }),
+        })
         .eq('id', sediaAda.id)
         .select('*')
         .single());
@@ -528,14 +548,31 @@ export async function simpanRekodBertuturSupabase(
   };
   let { data, error } = await supabase
     .from('speaking_submissions')
-    .insert({ ...muatanBaharu, audio_langkah: input.audioLangkah ?? {} })
+    .insert({
+      ...muatanBaharu,
+      audio_langkah: input.audioLangkah ?? {},
+      calon_dipilih: input.calonDipilih ?? null,
+    })
     .select('*')
     .single();
 
-  if (error && error.message.toLowerCase().includes('audio_langkah')) {
+  if (
+    error &&
+    (error.message.toLowerCase().includes('audio_langkah') ||
+      error.message.toLowerCase().includes('calon_dipilih'))
+  ) {
+    const gelaranSandaran = input.calonDipilih
+      ? `${input.gelaran} (${input.calonDipilih})`
+      : input.gelaran;
     ({ data, error } = await supabase
       .from('speaking_submissions')
-      .insert(muatanBaharu)
+      .insert({
+        ...muatanBaharu,
+        gelaran: gelaranSandaran,
+        ...(error.message.toLowerCase().includes('audio_langkah')
+          ? {}
+          : { audio_langkah: input.audioLangkah ?? {} }),
+      })
       .select('*')
       .single());
   }

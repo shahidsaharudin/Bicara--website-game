@@ -63,6 +63,7 @@ interface SimpanRekodInput {
   markahAkhir: number;
   bintang: Bintang;
   gelaran: string;
+  calonDipilih?: string;
   pecahan: PecahanMarkah;
   markahKuiz?: number;
   transkripLangkah: Partial<Record<BicaraStepKey, string>>;

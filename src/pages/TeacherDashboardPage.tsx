@@ -27,7 +27,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { useTeacherStore } from '@/store/useTeacherStore';
-import { useQuestionBankStore } from '@/store/useQuestionBankStore';
+import { useQuestionBankStore, useSenaraiTema } from '@/store/useQuestionBankStore';
 import { LeaderboardModal } from '@/components/common/LeaderboardModal';
 import { UrusSoalanPanel } from '@/components/teacher/UrusSoalanPanel';
 import { formulaByKod, URUTAN_LANGKAH } from '@/data/bicaraData';
@@ -57,6 +57,7 @@ export function TeacherDashboardPage() {
   const logKeluarCikgu = useTeacherStore((s) => s.logKeluarCikgu);
   const muatRekodDariSupabase = useTeacherStore((s) => s.muatRekodDariSupabase);
   const hantarMaklumBalas = useTeacherStore((s) => s.hantarMaklumBalas);
+  const senaraiTema = useSenaraiTema();
   const muatSoalanDariSupabase = useQuestionBankStore((s) => s.muatSoalanDariSupabase);
 
   useEffect(() => {
@@ -488,6 +489,11 @@ export function TeacherDashboardPage() {
                                   />
                                 ))}
                               </span>
+                              {r.calonDipilih && (
+                                <span className="rounded-md bg-gold/30 px-2 py-0.5 font-extrabold text-royal">
+                                  {r.calonDipilih}
+                                </span>
+                              )}
                               {typeof r.markahKuiz === 'number' && (
                                 <span className="rounded-md bg-parchment px-2 py-0.5 font-bold text-adventure">
                                   Kuiz: {r.markahKuiz}%
@@ -525,13 +531,35 @@ export function TeacherDashboardPage() {
                 {/* Pengepala Murid */}
                 <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border-2 border-gold bg-gradient-to-r from-royal to-royal-mid p-4 text-white">
                   <div>
-                    <span className="inline-block rounded-full bg-gold px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-royal-night">
-                      {rekodAktif.temaKod} · {rekodAktif.kelas}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-block rounded-full bg-gold px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-royal-night">
+                        {rekodAktif.temaKod} · {rekodAktif.kelas}
+                      </span>
+                      {rekodAktif.calonDipilih && (
+                        <span className="inline-block rounded-full border border-gold-soft bg-white/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-gold-soft">
+                          Pilihan Murid: {rekodAktif.calonDipilih}
+                        </span>
+                      )}
+                    </div>
                     <h3 className="mt-1.5 font-display text-xl font-extrabold">
                       {rekodAktif.namaMurid}
                     </h3>
                     <p className="text-xs text-white/85">{rekodAktif.tajukSoalan}</p>
+                    {rekodAktif.calonDipilih &&
+                      (() => {
+                        const soalanRujukan = senaraiTema
+                          .flatMap((t) => t.soalan)
+                          .find((s) => s.id === rekodAktif.soalanId);
+                        const isiRujukan = soalanRujukan?.senaraiIsi.find(
+                          (i) => i.calon.toLowerCase() === rekodAktif.calonDipilih?.toLowerCase(),
+                        );
+                        if (!isiRujukan) return null;
+                        return (
+                          <p className="mt-1 text-[11px] font-semibold text-gold-soft">
+                            Skop {isiRujukan.calon}: {isiRujukan.tajukIsi}
+                          </p>
+                        );
+                      })()}
                     <p className="mt-1 text-[11px] text-gold-soft/90">
                       Dihantar pada: {rekodAktif.tarikh}
                     </p>
