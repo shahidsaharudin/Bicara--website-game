@@ -6,8 +6,6 @@ import { cn } from '@/lib/cn';
 const PAUTAN = [
   { label: 'Laman Utama', href: '/' },
   { label: 'Tema Pulau', href: '/peta' },
-  { label: 'Cara Bermain', href: '/#cara-bermain' },
-  { label: 'Pencapaian', href: '/istana-juara' },
 ];
 
 /** Bar navigasi halaman awam (tema Biru Diraja & Kuning Emas). */

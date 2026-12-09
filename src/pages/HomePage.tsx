@@ -54,21 +54,6 @@ export function HomePage() {
             berasaskan pengesanan suara.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              to="/login"
-              className="rounded-2xl border-2 border-gold bg-adventure px-6 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-adventure-dark"
-            >
-              Mula Pengembaraan
-            </Link>
-            <Link
-              to="/peta"
-              className="rounded-2xl border-2 border-gold bg-gold/20 px-6 py-3 text-sm font-extrabold text-royal transition hover:bg-gold/35"
-            >
-              Lihat Peta Pulau
-            </Link>
-          </div>
-
           <dl className="mt-8 grid grid-cols-3 gap-4">
             {[
               { nilai: '6', label: 'Tema Kurikulum' },
