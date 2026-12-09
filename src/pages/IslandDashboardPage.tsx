@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MessageSquareText, Mic, RefreshCw, Star, X } from 'lucide-react';
+import { CheckCircle2, MessageSquareText, Mic, RefreshCw, Star, X } from 'lucide-react';
 import {
   PetaBicaraDashboard,
   STESEN_PETA,
@@ -35,6 +35,7 @@ export function IslandDashboardPage() {
   const pelajar = useGameStore((s) => s.pelajar);
   const bintang = useGameStore((s) => s.bintang);
   const kuizMarkah = useGameStore((s) => s.kuizMarkah);
+  const muatKemajuanDariSupabase = useGameStore((s) => s.muatKemajuanDariSupabase);
   const setSesiAktif = useGameStore((s) => s.setSesiAktif);
   const logKeluar = useGameStore((s) => s.logKeluar);
   const [pinAktif, setPinAktif] = useState<StesenPeta | null>(null);
@@ -50,7 +51,10 @@ export function IslandDashboardPage() {
   useEffect(() => {
     void muatRekodDariSupabase();
     void muatSoalanDariSupabase();
-  }, [muatRekodDariSupabase, muatSoalanDariSupabase]);
+    if (pelajar?.id) {
+      void muatKemajuanDariSupabase(pelajar.id);
+    }
+  }, [muatRekodDariSupabase, muatSoalanDariSupabase, muatKemajuanDariSupabase, pelajar?.id]);
 
   // Semua rekod Kuiz Interaktif & Latihan Bertutur milik murid aktif
   const rekodMurid = useMemo(() => {
@@ -75,16 +79,49 @@ export function IslandDashboardPage() {
 
   const rekodTerkini = senaraiFeedback[0] ?? rekodMurid[0];
 
-  const totalBintang = jumlahBintang(bintang);
-  const istana = istanaTerbuka(bintang);
+  // Gabungkan kemajuan dari student_progress + speaking_submissions (Supabase) supaya status setiap Aras sentiasa tepat selepas log keluar & log masuk semula
+  const bintangGabung = useMemo(() => {
+    const peta: Record<string, number> = { ...bintang };
+    for (const r of rekodMurid) {
+      if (r.soalanId && (r.bintang ?? 0) > (peta[r.soalanId] ?? 0)) {
+        peta[r.soalanId] = r.bintang;
+      }
+    }
+    return peta;
+  }, [bintang, rekodMurid]);
 
-  // Kira bilangan tema yang mempunyai sekurang-kurangnya 1 bintang
+  const kuizGabung = useMemo(() => {
+    const peta: Record<string, number> = { ...kuizMarkah };
+    for (const r of rekodMurid) {
+      if (r.soalanId && typeof r.markahKuiz === 'number') {
+        peta[r.soalanId] = Math.max(peta[r.soalanId] ?? 0, r.markahKuiz);
+      }
+    }
+    return peta;
+  }, [kuizMarkah, rekodMurid]);
+
+  const soalanSelesai = (soalanId: string) =>
+    (bintangGabung[soalanId] ?? 0) > 0 ||
+    typeof kuizGabung[soalanId] === 'number' ||
+    rekodMurid.some((r) => r.soalanId === soalanId && (r.bintang > 0 || r.markahAkhir > 0 || typeof r.markahKuiz === 'number'));
+
+  const totalBintang = jumlahBintang(bintangGabung as Record<string, 0 | 1 | 2 | 3>);
+  const istana = istanaTerbuka(bintangGabung as Record<string, 0 | 1 | 2 | 3>);
+
+  // Kira bilangan tema yang telah selesai SEMUA arasnya
   const temaSelesaiCount = useMemo(
     () =>
-      senaraiTema.filter((tema) =>
-        tema.soalan.some((s) => (bintang[s.id] ?? 0) > 0),
+      senaraiTema.filter(
+        (tema) =>
+          tema.soalan.length > 0 &&
+          tema.soalan.every(
+            (s) =>
+              (bintangGabung[s.id] ?? 0) > 0 ||
+              typeof kuizGabung[s.id] === 'number' ||
+              rekodMurid.some((r) => r.soalanId === s.id && (r.bintang > 0 || r.markahAkhir > 0 || typeof r.markahKuiz === 'number')),
+          ),
       ).length,
-    [bintang, senaraiTema],
+    [bintangGabung, kuizGabung, rekodMurid, senaraiTema],
   );
 
   // Urutan rasmi perkembangan tema: T1 -> T2 -> T3 -> T4 -> T5 -> T6
@@ -93,11 +130,18 @@ export function IslandDashboardPage() {
     for (const kod of urutan) {
       const tema = senaraiTema.find((t) => t.kodPin === kod);
       if (!tema) continue;
-      const bintangTema = tema.soalan.reduce((sum, q) => sum + (bintang[q.id] ?? 0), 0);
-      if (bintangTema === 0) return kod;
+      const semuaArasSelesai =
+        tema.soalan.length > 0 &&
+        tema.soalan.every(
+          (q) =>
+            (bintangGabung[q.id] ?? 0) > 0 ||
+            typeof kuizGabung[q.id] === 'number' ||
+            rekodMurid.some((r) => r.soalanId === q.id && (r.bintang > 0 || r.markahAkhir > 0 || typeof r.markahKuiz === 'number')),
+        );
+      if (!semuaArasSelesai) return kod;
     }
     return null; // Semua tema T1-T6 sudah selesai!
-  }, [bintang, senaraiTema]);
+  }, [bintangGabung, kuizGabung, rekodMurid, senaraiTema]);
 
   /** Gabungkan koordinat STESEN_PETA dengan status sebenar dari stor permainan. */
   const stesen = useMemo<StesenPeta[]>(
@@ -115,14 +159,19 @@ export function IslandDashboardPage() {
 
         const tema = senaraiTema.find((t) => t.id === s.temaId);
         if (!tema) return s;
-        const bintangTema = tema.soalan.reduce((sum, q) => sum + (bintang[q.id] ?? 0), 0);
+        const bintangTema = tema.soalan.reduce((sum, q) => sum + (bintangGabung[q.id] ?? 0), 0);
         const maksTema = tema.soalan.length * 3;
+        const bilArasSelesai = tema.soalan.filter((q) => soalanSelesai(q.id)).length;
+        const jumlahAras = tema.soalan.length;
 
         let status: StatusStesen = 'terbuka';
-        let subtajuk = `Terbuka  •  ${bintangTema}/${maksTema} ★`;
-        if (bintangTema > 0) {
+        let subtajuk = `Terbuka  •  0/${jumlahAras} Aras`;
+        if (jumlahAras > 0 && bilArasSelesai === jumlahAras) {
           status = 'selesai';
-          subtajuk = `★★★  Selesai (${bintangTema}/${maksTema} ★)`;
+          subtajuk = `✓ Selesai ${bilArasSelesai}/${jumlahAras} Aras (${bintangTema}/${maksTema} ★)`;
+        } else if (bilArasSelesai > 0) {
+          status = 'aktif';
+          subtajuk = `${bilArasSelesai}/${jumlahAras} Aras Selesai • ${bintangTema}/${maksTema} ★`;
         } else if (tema.kodPin === kodAktifSemasa) {
           status = 'aktif';
           subtajuk = '▶  SEDANG AKTIF';
@@ -130,7 +179,7 @@ export function IslandDashboardPage() {
 
         return { ...s, status, subtajuk };
       }),
-    [bintang, istana, kodAktifSemasa, senaraiTema],
+    [bintangGabung, kuizGabung, rekodMurid, istana, kodAktifSemasa, senaraiTema],
   );
 
   const temaBerkaitan = pinAktif?.temaId
@@ -365,8 +414,8 @@ export function IslandDashboardPage() {
         <ModalTema
           pin={pinAktif}
           tema={temaBerkaitan}
-          bintang={bintang}
-          kuizMarkah={kuizMarkah}
+          bintang={bintangGabung}
+          kuizMarkah={kuizGabung}
           rekodMurid={rekodMurid}
           onTutup={() => setPinAktif(null)}
           onBukaModul={bukaModul}
@@ -393,11 +442,32 @@ function ModalTema({
   onTutup: () => void;
   onBukaModul: (tab: ModulTab, soalanId: string, temaId: string) => void;
 }) {
-  const [indeksSoalan, setIndeksSoalan] = useState(0);
+  const statusAras = (soalanId: string) => {
+    const b = bintang[soalanId] ?? 0;
+    const rekod = rekodMurid.find((r) => r.soalanId === soalanId);
+    const k = kuizMarkah[soalanId] ?? rekod?.markahKuiz;
+    const selesaiBertutur = b > 0 || (rekod?.bintang ?? 0) > 0 || (rekod?.markahAkhir ?? 0) > 0;
+    const selesaiKuiz = typeof k === 'number';
+    return {
+      bintang: Math.max(b, rekod?.bintang ?? 0),
+      markahKuiz: k,
+      selesaiBertutur,
+      selesaiKuiz,
+      selesai: selesaiBertutur || selesaiKuiz,
+    };
+  };
+
+  // Auto-pilih aras pertama yang belum selesai apabila modal dibuka
+  const [indeksSoalan, setIndeksSoalan] = useState(() => {
+    const idxBelum = tema.soalan.findIndex((s) => !statusAras(s.id).selesai);
+    return idxBelum >= 0 ? idxBelum : 0;
+  });
   const [tab, setTab] = useState<ModulTab>('latihan');
-  const soalan = tema.soalan[indeksSoalan];
+  const soalan = tema.soalan[indeksSoalan] ?? tema.soalan[0];
   const rekodSoalan = rekodMurid.find((r) => r.soalanId === soalan.id);
-  const markahKuizSoalan = kuizMarkah[soalan.id] ?? rekodSoalan?.markahKuiz;
+  const infoSoalanSemasa = statusAras(soalan.id);
+  const markahKuizSoalan = infoSoalanSemasa.markahKuiz;
+  const bilArasSelesai = tema.soalan.filter((s) => statusAras(s.id).selesai).length;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs" onClick={onTutup}>
@@ -428,27 +498,89 @@ function ModalTema({
         </div>
 
         <div className="max-h-[72vh] overflow-y-auto p-6">
-          {/* 3 Tahap Cabaran */}
-          <p className="mb-2 text-xs font-extrabold uppercase tracking-wide text-[#0A2558]">
-            Pilih Aras Cabaran
-          </p>
+          {/* 3 Tahap Cabaran + Status Selesai setiap Aras */}
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-extrabold uppercase tracking-wide text-[#0A2558]">
+              Pilih Aras Cabaran
+            </p>
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold',
+                bilArasSelesai === tema.soalan.length && tema.soalan.length > 0
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-[#DBEAFE] text-[#073B8C]',
+              )}
+            >
+              {bilArasSelesai === tema.soalan.length && tema.soalan.length > 0 && (
+                <CheckCircle2 size={12} />
+              )}
+              {bilArasSelesai}/{tema.soalan.length} Aras Selesai
+            </span>
+          </div>
           <div className="grid gap-2.5 sm:grid-cols-3">
-            {tema.soalan.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setIndeksSoalan(i)}
-                className={cn(
-                  'rounded-2xl border-2 p-3 text-left transition',
-                  i === indeksSoalan
-                    ? 'border-[#0D47A1] bg-[#DBEAFE] shadow-sm'
-                    : 'border-[#BFDBFE] bg-white hover:border-[#0D47A1]/60',
-                )}
-              >
-                <span className="text-[11px] font-extrabold uppercase text-[#0D47A1]">{s.labelAras}</span>
-                <p className="mt-0.5 text-xs font-bold text-[#0A2558]">{s.tajukRingkas}</p>
-              </button>
-            ))}
+            {tema.soalan.map((s, i) => {
+              const info = statusAras(s.id);
+              const dipilih = i === indeksSoalan;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setIndeksSoalan(i)}
+                  className={cn(
+                    'flex flex-col justify-between rounded-2xl border-2 p-3 text-left transition',
+                    info.selesai && dipilih
+                      ? 'border-[#0D47A1] bg-emerald-50 ring-2 ring-[#0D47A1]/30 shadow-sm'
+                      : info.selesai
+                        ? 'border-emerald-500 bg-emerald-50/85 hover:border-emerald-600'
+                        : dipilih
+                          ? 'border-[#0D47A1] bg-[#DBEAFE] shadow-sm'
+                          : 'border-[#BFDBFE] bg-white hover:border-[#0D47A1]/60',
+                  )}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className={cn(
+                          'text-[11px] font-extrabold uppercase',
+                          info.selesai ? 'text-emerald-700' : 'text-[#0D47A1]',
+                        )}
+                      >
+                        {s.labelAras}
+                      </span>
+                      {info.selesai ? (
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                          <CheckCircle2 size={10} /> Selesai
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">
+                          Belum
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs font-bold leading-snug text-[#0A2558]">
+                      {s.tajukRingkas}
+                    </p>
+                  </div>
+
+                  {/* Ringkasan status Bertutur & Kuiz bagi aras ini */}
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-black/5 pt-2 text-[10px] font-extrabold">
+                    {info.selesaiBertutur && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">
+                        {'★'.repeat(Math.max(1, info.bintang))} Bertutur
+                      </span>
+                    )}
+                    {info.selesaiKuiz && (
+                      <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[#073B8C]">
+                        Kuiz {info.markahKuiz}%
+                      </span>
+                    )}
+                    {!info.selesai && (
+                      <span className="font-semibold text-[#3B598A]">Belum dicuba</span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           {/* Soalan semasa */}
@@ -459,7 +591,7 @@ function ModalTema({
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-extrabold text-[#3B598A]">Bertutur:</span>
                 {(() => {
-                  const b = bintang[soalan.id] ?? 0;
+                  const b = infoSoalanSemasa.bintang;
                   return (
                     <span className="text-sm text-[#F5B727]">
                       {'★'.repeat(b)}
@@ -471,6 +603,11 @@ function ModalTema({
               {typeof markahKuizSoalan === 'number' && (
                 <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[11px] font-extrabold text-[#073B8C]">
                   Kuiz Interaktif: {markahKuizSoalan}%
+                </span>
+              )}
+              {infoSoalanSemasa.selesai && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-800">
+                  <CheckCircle2 size={12} /> Aras Ini Telah Selesai
                 </span>
               )}
             </div>
@@ -492,22 +629,35 @@ function ModalTema({
             Pilih Aktiviti Pembelajaran
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
-            {TAB_INFO.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={cn(
-                  'flex items-center gap-2 rounded-xl border-2 px-3.5 py-2.5 text-sm font-bold transition',
-                  tab === t.id
-                    ? 'border-[#F5B727] bg-[#FEF9C3] text-[#0A2558]'
-                    : 'border-[#BFDBFE] bg-white text-[#3B598A] hover:border-[#F5B727]/80',
-                )}
-              >
-                <t.ikon size={17} className={tab === t.id ? 'text-[#0D47A1]' : 'text-[#3B598A]'} />
-                {t.label}
-              </button>
-            ))}
+            {TAB_INFO.map((t) => {
+              const sudahBuat =
+                t.id === 'latihan'
+                  ? infoSoalanSemasa.selesaiBertutur
+                  : infoSoalanSemasa.selesaiKuiz;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={cn(
+                    'flex items-center justify-between gap-2 rounded-xl border-2 px-3.5 py-2.5 text-sm font-bold transition',
+                    tab === t.id
+                      ? 'border-[#F5B727] bg-[#FEF9C3] text-[#0A2558]'
+                      : 'border-[#BFDBFE] bg-white text-[#3B598A] hover:border-[#F5B727]/80',
+                  )}
+                >
+                  <span className="flex items-center gap-2">
+                    <t.ikon size={17} className={tab === t.id ? 'text-[#0D47A1]' : 'text-[#3B598A]'} />
+                    {t.label}
+                  </span>
+                  {sudahBuat && (
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                      <CheckCircle2 size={10} /> Selesai
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           <button

@@ -4,7 +4,7 @@
  * Selaras PRD.md §3.5 & §4.1, DEVELOPMENT.md §5.3.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { AlertTriangle, ArrowLeft, CheckCircle2, ClipboardCheck, Mic } from 'lucide-react';
 import { GameTopHeader } from '@/components/layout/GameTopHeader';
@@ -54,6 +54,7 @@ const SOALAN_PERCUBAAN: SoalanPermainan = {
 };
 
 export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: boolean }) {
+  const navigate = useNavigate();
   const [carian] = useSearchParams();
   const pelajar = useGameStore((s) => s.pelajar);
   const kuizMarkah = useGameStore((s) => s.kuizMarkah);
@@ -568,14 +569,11 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
             v.reset();
             setLangkahAktif('B1');
           }}
-          onSeterusnya={
-            sesiAktif
-              ? () => {
-                setKeputusan(null);
-                setSesiAktif(null);
-              }
-              : undefined
-          }
+          onSeterusnya={() => {
+            setKeputusan(null);
+            setSesiAktif(null);
+            navigate('/peta');
+          }}
         />
       )}
     </div>

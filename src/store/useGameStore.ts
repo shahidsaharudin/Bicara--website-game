@@ -142,9 +142,15 @@ export const useGameStore = create<GameState>()((set) => ({
     tulisCache(userId, gabung);
 
     // 3) Selak semula (re-sync) entri cache yang belum tersimpan di Supabase
-    for (const [soalanId, b] of Object.entries(gabung.bintang)) {
-      if (b > (jauh.bintang[soalanId] ?? 0)) {
-        jejak(simpanKemajuanSupabase(userId, soalanId, b, gabung.kuizMarkah[soalanId] ?? 0));
+    const semuaSoalanId = new Set([
+      ...Object.keys(gabung.bintang),
+      ...Object.keys(gabung.kuizMarkah),
+    ]);
+    for (const soalanId of semuaSoalanId) {
+      const b = gabung.bintang[soalanId] ?? 0;
+      const m = gabung.kuizMarkah[soalanId] ?? 0;
+      if (b > (jauh.bintang[soalanId] ?? 0) || m > (jauh.kuizMarkah[soalanId] ?? 0)) {
+        jejak(simpanKemajuanSupabase(userId, soalanId, b, m));
       }
     }
   },

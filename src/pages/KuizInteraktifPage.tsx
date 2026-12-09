@@ -142,6 +142,12 @@ export function KuizInteraktifPage() {
               <StarRating bintang={bintangKuiz(peratusAkhir)} saiz={30} />
             </div>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link
+                to="/peta"
+                className="flex items-center gap-1.5 rounded-2xl border border-parchment-border bg-white px-5 py-3 text-sm font-bold text-ink hover:border-adventure"
+              >
+                <ArrowLeft size={16} /> Kembali ke Peta
+              </Link>
               <button
                 type="button"
                 onClick={reset}

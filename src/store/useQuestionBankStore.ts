@@ -19,7 +19,7 @@ export interface RekodSoalanTersuai {
   updatedAt: string;
 }
 
-const CACHE_KEY = 'bicara_custom_questions_cache_v1';
+const CACHE_KEY = 'bicara_custom_questions_cache_v2';
 
 function muatCache(): RekodSoalanTersuai[] {
   if (typeof window === 'undefined') return [];
