@@ -32,6 +32,7 @@ import { LeaderboardModal } from '@/components/common/LeaderboardModal';
 import { UrusSoalanPanel } from '@/components/teacher/UrusSoalanPanel';
 import { formulaByKod, URUTAN_LANGKAH } from '@/data/bicaraData';
 import { speakCalon } from '@/engines/voice/ttsSimulator';
+import { soundManager } from '@/engines/audio/soundManager';
 import { cn } from '@/lib/cn';
 import type { RekodUjianBertutur } from '@/types/bicara';
 
@@ -64,6 +65,13 @@ export function TeacherDashboardPage() {
     void muatRekodDariSupabase();
     void muatSoalanDariSupabase();
   }, [muatRekodDariSupabase, muatSoalanDariSupabase]);
+
+  // Halaman Guru tiada muzik latar & kesan bunyi — senyapkan audio secara automatik
+  // semasa berada di /cikgu, dan sambung semula apabila guru keluar dari halaman ini.
+  useEffect(() => {
+    soundManager.setPageMuted(true);
+    return () => soundManager.setPageMuted(false);
+  }, []);
 
   const [tabUtama, setTabUtama] = useState<TabDashboardGuru>('semakan');
   const [carian, setCarian] = useState('');

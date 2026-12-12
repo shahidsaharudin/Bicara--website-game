@@ -88,11 +88,12 @@ export function PermainanBicaraPage({ modPercubaan = false }: { modPercubaan?: b
   const aras = soalan?.aras ?? 'rendah';
   const modSkrip = aras === 'rendah' ? 'penuh' : 'kata-kunci';
 
-  // Matikan muzik latar & kesan bunyi secara automatik semasa berada di halaman ujian bertutur
+  // Senyapkan audio ketika meminta mikrofon dan merakam; pulihkan selepas rakaman berhenti.
   useEffect(() => {
-    soundManager.setPageMuted(true);
-    return () => soundManager.setPageMuted(false);
-  }, []);
+    soundManager.setPageMuted(v.status === 'meminta' || v.status === 'merakam');
+  }, [v.status]);
+
+  useEffect(() => () => soundManager.setPageMuted(false), []);
 
   // Simpan rakaman suara (Data URL) bagi langkah aktif sebaik tersedia daripada enjin suara
   useEffect(() => {
