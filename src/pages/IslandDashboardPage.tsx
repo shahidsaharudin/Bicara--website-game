@@ -17,7 +17,7 @@ import { useTeacherStore } from '@/store/useTeacherStore';
 import { useQuestionBankStore, useSenaraiTema } from '@/store/useQuestionBankStore';
 import { LeaderboardModal } from '@/components/common/LeaderboardModal';
 import { TetapanProfil } from '@/components/common/TetapanProfil';
-import { kiraStatusAras, PESAN_ARAS_TERKUNCI, rekodMilikPelajar, susunSoalanMengikutAras } from '@/lib/statusAras';
+import { kiraStatusAras, kiraStatusTema, pesanTemaTerkunci, PESAN_ARAS_TERKUNCI, rekodMilikPelajar, susunSoalanMengikutAras } from '@/lib/statusAras';
 import { cn } from '@/lib/cn';
 import type { RekodUjianBertutur, TemaPulau } from '@/types/bicara';
 
@@ -40,6 +40,7 @@ export function IslandDashboardPage() {
   const muatKemajuanDariSupabase = useGameStore((s) => s.muatKemajuanDariSupabase);
   const setSesiAktif = useGameStore((s) => s.setSesiAktif);
   const logKeluar = useGameStore((s) => s.logKeluar);
+  const [pesanPin, setPesanPin] = useState('');
   const [pinAktif, setPinAktif] = useState<StesenPeta | null>(null);
   const [bukaProfil, setBukaProfil] = useState(false);
   const [bukaFeedback, setBukaFeedback] = useState(false);
@@ -88,21 +89,13 @@ export function IslandDashboardPage() {
     return peta;
   }, [bintang, rekodMurid]);
 
-  const statusTema = useMemo(() => new Map(senaraiTema.map((tema) => [
-    tema.id, kiraStatusAras(tema.soalan, bintangGabung, kuizMarkah, rekodMurid),
-  ])), [senaraiTema, bintangGabung, kuizMarkah, rekodMurid]);
-
+  const statusTema = useMemo(
+    () => kiraStatusTema(senaraiTema, bintangGabung, kuizMarkah, rekodMurid),
+    [senaraiTema, bintangGabung, kuizMarkah, rekodMurid],
+  );
   const totalBintang = jumlahBintang(bintangGabung as Record<string, 0 | 1 | 2 | 3>);
   const istana = istanaTerbuka(bintangGabung as Record<string, 0 | 1 | 2 | 3>);
-  const bilArasSelesaiTema = (tema: TemaPulau) => tema.soalan.filter((s) => {
-    const info = statusTema.get(tema.id)?.get(s.id);
-    return info?.terbuka && info.selesai;
-  }).length;
-  const temaSelesai = (tema: TemaPulau) => tema.soalan.length > 0 && bilArasSelesaiTema(tema) === tema.soalan.length;
-  const temaSelesaiCount = senaraiTema.filter(temaSelesai).length;
-  const kodAktifSemasa = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'].find((kod) =>
-    senaraiTema.some((t) => t.kodPin === kod && !temaSelesai(t)),
-  );
+  const temaSelesaiCount = [...statusTema.values()].filter((info) => info.selesai).length;
 
   /** Gabungkan koordinat STESEN_PETA dengan status sebenar dari stor permainan. */
   const stesen = useMemo<StesenPeta[]>(
@@ -119,28 +112,32 @@ export function IslandDashboardPage() {
         }
 
         const tema = senaraiTema.find((t) => t.id === s.temaId);
-        if (!tema) return s;
+        const info = tema && statusTema.get(tema.id);
+        if (!tema || !info) return { ...s, status: 'terkunci', subtajuk: 'Terkunci • Tema tidak tersedia' };
+        if (info.prasyarat) {
+          return { ...s, status: 'terkunci', subtajuk: `Terkunci • Selesaikan ${info.prasyarat}` };
+        }
         const bintangTema = tema.soalan.reduce((sum, q) => sum + (bintangGabung[q.id] ?? 0), 0);
         const maksTema = tema.soalan.length * 3;
-        const bilArasSelesai = bilArasSelesaiTema(tema);
+        const bilArasSelesai = info.bilArasSelesai;
         const jumlahAras = tema.soalan.length;
 
         let status: StatusStesen = 'terbuka';
         let subtajuk = `Terbuka  •  0/${jumlahAras} Aras`;
-        if (jumlahAras > 0 && bilArasSelesai === jumlahAras) {
+        if (info.selesai) {
           status = 'selesai';
           subtajuk = `✓ Selesai ${bilArasSelesai}/${jumlahAras} Aras (${bintangTema}/${maksTema} ★)`;
         } else if (bilArasSelesai > 0) {
           status = 'aktif';
           subtajuk = `${bilArasSelesai}/${jumlahAras} Aras Selesai • ${bintangTema}/${maksTema} ★`;
-        } else if (tema.kodPin === kodAktifSemasa) {
+        } else {
           status = 'aktif';
           subtajuk = '▶  SEDANG AKTIF';
         }
 
         return { ...s, status, subtajuk };
       }),
-    [bintangGabung, statusTema, istana, kodAktifSemasa, senaraiTema],
+    [bintangGabung, statusTema, istana, senaraiTema],
   );
 
   const temaBerkaitan = pinAktif?.temaId
@@ -156,11 +153,18 @@ export function IslandDashboardPage() {
       navigate('/istana-juara');
       return;
     }
+    const info = pin.temaId ? statusTema.get(pin.temaId) : undefined;
+    if (!info || info.prasyarat) {
+      setPesanPin(info?.prasyarat ? pesanTemaTerkunci(info.prasyarat) : 'Tema ini belum tersedia.');
+      return;
+    }
+    setPesanPin('');
     setPinAktif(pin);
   };
 
   const bukaModul = (tab: ModulTab, soalanId: string, temaId: string) => {
-    if (!statusTema.get(temaId)?.get(soalanId)?.terbuka) return;
+    const info = statusTema.get(temaId);
+    if (!info || info.prasyarat || !info.aras.get(soalanId)?.terbuka) return;
     setSesiAktif({ temaId, soalanId });
     if (tab === 'latihan') navigate(`/permainan?tema=${temaId}&soalan=${soalanId}`);
     else navigate(`/tema/${temaId}/${tab}?soalan=${soalanId}`);
@@ -389,12 +393,20 @@ export function IslandDashboardPage() {
       )}
 
       {/* Modal 04 — Popup Tema & Pilih Tahap */}
-      {pinAktif && temaBerkaitan && (
+      <div role="status" className="pointer-events-none absolute inset-x-3 top-1/2 z-40 flex justify-center">
+        {pesanPin && (
+          <div className="pointer-events-auto flex max-w-sm items-center gap-3 rounded-xl border-2 border-gold bg-royal px-4 py-3 text-sm font-bold text-white shadow-lg">
+            <span>{pesanPin}</span>
+            <button type="button" aria-label="Tutup peringatan" onClick={() => setPesanPin('')} className="shrink-0 rounded p-1 hover:bg-white/20"><X size={16} /></button>
+          </div>
+        )}
+      </div>
+      {pinAktif && temaBerkaitan && statusTema.get(temaBerkaitan.id)?.prasyarat === null && (
         <ModalTema
           key={temaBerkaitan.id}
           pin={pinAktif}
           tema={temaBerkaitan}
-          status={statusTema.get(temaBerkaitan.id)!}
+          status={statusTema.get(temaBerkaitan.id)!.aras}
           rekodMurid={rekodMurid}
           onTutup={() => setPinAktif(null)}
           onBukaModul={bukaModul}

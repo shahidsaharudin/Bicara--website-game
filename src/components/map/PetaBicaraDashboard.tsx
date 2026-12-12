@@ -400,15 +400,17 @@ function KadStesen({
     <button
       type="button"
       onClick={() => {
-        soundManager.playSfx('open');
+        if (!terkunci) soundManager.playSfx('open');
         onPilih?.(stesen);
       }}
+      aria-disabled={terkunci}
       title={`${stesen.kod} ${stesen.tajuk}`}
       aria-label={`${stesen.kod} ${stesen.tajuk} — ${stesen.subtajuk}`}
       style={{ left: `${stesen.x}%`, top: `${stesen.y}%` }}
       className={cn(
         'group absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-xl border-2 px-2 py-1 text-left',
-        'transition-transform duration-200 ease-out hover:z-30 hover:scale-105',
+        'transition-transform duration-200 ease-out',
+        terkunci ? 'cursor-not-allowed' : 'hover:z-30 hover:scale-105',
         gaya.kad,
       )}
     >

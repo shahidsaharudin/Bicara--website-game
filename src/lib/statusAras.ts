@@ -1,4 +1,4 @@
-import type { ArasKesukaran, RekodUjianBertutur, SoalanPermainan } from '@/types/bicara';
+import type { ArasKesukaran, RekodUjianBertutur, SoalanPermainan, TemaPulau } from '@/types/bicara';
 
 const URUTAN_ARAS: ArasKesukaran[] = ['rendah', 'sederhana', 'tinggi'];
 export const MARKAH_LULUS_AKTIVITI = 30; // Ambang satu bintang bagi kedua-dua modul.
@@ -35,4 +35,33 @@ export function kiraStatusAras(soalan: SoalanPermainan[], bintang: Markah, kuiz:
 
 export function susunSoalanMengikutAras(soalan: SoalanPermainan[]) {
   return [...soalan].sort((a, b) => URUTAN_ARAS.indexOf(a.aras) - URUTAN_ARAS.indexOf(b.aras));
+}
+
+const URUTAN_TEMA = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'];
+
+export function kiraStatusTema(tema: TemaPulau[], bintang: Markah, kuiz: Markah, rekod: RekodUjianBertutur[]) {
+  const status = new Map<string, {
+    aras: ReturnType<typeof kiraStatusAras>;
+    bilArasSelesai: number;
+    selesai: boolean;
+    prasyarat: string | null;
+  }>();
+  let prasyarat: string | null = null;
+  for (const kod of URUTAN_TEMA) {
+    const semasa = tema.find((t) => t.kodPin === kod);
+    if (!semasa) {
+      prasyarat ??= kod;
+      continue;
+    }
+    const aras = kiraStatusAras(semasa.soalan, bintang, kuiz, rekod);
+    const bilArasSelesai = prasyarat ? 0 : [...aras.values()].filter((info) => info.terbuka && info.selesai).length;
+    const selesai = semasa.soalan.length > 0 && bilArasSelesai === semasa.soalan.length;
+    status.set(semasa.id, { aras, bilArasSelesai, selesai, prasyarat });
+    if (!selesai) prasyarat ??= kod;
+  }
+  return status;
+}
+
+export function pesanTemaTerkunci(prasyarat: string) {
+  return `Selesaikan semua aras ${prasyarat} untuk membuka tema ini.`;
 }

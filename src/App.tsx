@@ -24,7 +24,7 @@ import { AudioControlWidget } from '@/components/common/AudioControlWidget';
 import { useGameStore } from '@/store/useGameStore';
 import { useTeacherStore } from '@/store/useTeacherStore';
 import { useQuestionBankStore, useSenaraiTema } from '@/store/useQuestionBankStore';
-import { kiraStatusAras, PESAN_ARAS_TERKUNCI, rekodMilikPelajar } from '@/lib/statusAras';
+import { kiraStatusTema, pesanTemaTerkunci, PESAN_ARAS_TERKUNCI, rekodMilikPelajar } from '@/lib/statusAras';
 import { dapatkanSesiSupabase } from '@/lib/supabaseService';
 
 /** Skrol ke atas apabila laluan berubah. */
@@ -53,12 +53,13 @@ function LaluanAras({ children, kuiz = false }: { children: ReactNode; kuiz?: bo
   const tema = temaSenarai.find((t) => t.id === temaId);
   const soalanId = carian.get('soalan') ?? (kuiz ? undefined : sesiAktif?.soalanId) ?? tema?.soalan[0]?.id;
   if (pelajar && tema && soalanId) {
-    const status = kiraStatusAras(tema.soalan, bintang, kuizMarkah, rekod.filter((r) => rekodMilikPelajar(r, pelajar)));
-    if (status.get(soalanId)?.terbuka === false) {
+    const status = kiraStatusTema(temaSenarai, bintang, kuizMarkah, rekod.filter((r) => rekodMilikPelajar(r, pelajar))).get(tema.id);
+    const prasyarat = status?.prasyarat;
+    if (prasyarat || status?.aras.get(soalanId)?.terbuka === false) {
       return (
         <main className="grid min-h-screen place-content-center gap-4 bg-parchment p-6 text-center text-ink">
-          <h1 className="font-display text-xl font-extrabold">Aras Terkunci</h1>
-          <p>{PESAN_ARAS_TERKUNCI}</p>
+          <h1 className="font-display text-xl font-extrabold">{prasyarat ? 'Tema Terkunci' : 'Aras Terkunci'}</h1>
+          <p>{prasyarat ? pesanTemaTerkunci(prasyarat) : PESAN_ARAS_TERKUNCI}</p>
           <Link to="/peta" className="font-bold text-royal underline">Kembali ke Peta</Link>
         </main>
       );
