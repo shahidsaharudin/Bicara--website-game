@@ -412,6 +412,7 @@ export function IslandDashboardPage() {
       {/* Modal 04 — Popup Tema & Pilih Tahap */}
       {pinAktif && temaBerkaitan && (
         <ModalTema
+          key={temaBerkaitan.id}
           pin={pinAktif}
           tema={temaBerkaitan}
           bintang={bintangGabung}
@@ -457,13 +458,13 @@ function ModalTema({
     };
   };
 
-  // Auto-pilih aras pertama yang belum selesai apabila modal dibuka
-  const [indeksSoalan, setIndeksSoalan] = useState(() => {
-    const idxBelum = tema.soalan.findIndex((s) => !statusAras(s.id).selesai);
-    return idxBelum >= 0 ? idxBelum : 0;
-  });
+  const [soalanDipilihId, setSoalanDipilihId] = useState<string | null>(null);
   const [tab, setTab] = useState<ModulTab>('latihan');
-  const soalan = tema.soalan[indeksSoalan] ?? tema.soalan[0];
+  // Ikut kemajuan terkini sehingga pengguna memilih aras sendiri.
+  const soalan = tema.soalan.find((s) => s.id === soalanDipilihId)
+    ?? tema.soalan.find((s) => !statusAras(s.id).selesai)
+    ?? tema.soalan[0];
+  if (!soalan) return null;
   const rekodSoalan = rekodMurid.find((r) => r.soalanId === soalan.id);
   const infoSoalanSemasa = statusAras(soalan.id);
   const markahKuizSoalan = infoSoalanSemasa.markahKuiz;
@@ -518,14 +519,15 @@ function ModalTema({
             </span>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-3">
-            {tema.soalan.map((s, i) => {
+            {tema.soalan.map((s) => {
               const info = statusAras(s.id);
-              const dipilih = i === indeksSoalan;
+              const dipilih = s.id === soalan.id;
               return (
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => setIndeksSoalan(i)}
+                  aria-pressed={dipilih}
+                  onClick={() => setSoalanDipilihId(s.id)}
                   className={cn(
                     'flex flex-col justify-between rounded-2xl border-2 p-3 text-left transition',
                     info.selesai && dipilih
