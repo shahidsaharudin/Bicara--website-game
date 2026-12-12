@@ -142,6 +142,7 @@ export interface MaklumBalasCikgu {
 
 export interface RekodUjianBertutur {
   id: string;
+  userId?: string;
   namaMurid: string;
   kelas: string;
   emelMurid: string;

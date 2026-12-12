@@ -69,6 +69,7 @@ function formatMasa(iso: string | null | undefined): string {
 function petaBarisKeRekod(row: BarisRekodDb): RekodUjianBertutur {
   return {
     id: row.id,
+    userId: row.user_id ?? undefined,
     namaMurid: row.nama_murid,
     kelas: row.kelas,
     emelMurid: row.emel_murid,

@@ -77,7 +77,7 @@ export function TeacherDashboardPage() {
   const [carian, setCarian] = useState('');
   const [modSenarai, setModSenarai] = useState<ModSenarai>('murid');
   const [penapis, setPenapis] = useState<PenapisStatus>('semua');
-  const [muridDipilihEmel, setMuridDipilihEmel] = useState<string>('');
+  const [muridDipilihId, setMuridDipilihId] = useState<string>('');
   const [rekodDipilihId, setRekodDipilihId] = useState<string>(rekodBertutur[0]?.id ?? '');
   const [drafUlasan, setDrafUlasan] = useState('');
   const [notisHantar, setNotisHantar] = useState(false);
@@ -109,13 +109,25 @@ export function TeacherDashboardPage() {
     });
   }, [rekodBertutur, carian, penapis]);
 
-  const rekodAktif: RekodUjianBertutur | undefined = useMemo(
-    () =>
-      senaraiTapis.find((r) => r.id === rekodDipilihId) ??
-      senaraiTapis[0] ??
-      rekodBertutur[0],
-    [senaraiTapis, rekodDipilihId, rekodBertutur],
-  );
+  const rekodMengikutMurid = useMemo(() => {
+    const muridIdMengikutEmel = new Map(
+      senaraiMurid.filter((m) => m.emel.trim()).map((m) => [m.emel.trim().toLowerCase(), m.id]),
+    );
+    const kumpulan = new Map<string, RekodUjianBertutur[]>();
+    for (const rekod of rekodBertutur) {
+      const muridId = rekod.userId ?? muridIdMengikutEmel.get(rekod.emelMurid.trim().toLowerCase());
+      if (!muridId) continue;
+      const senarai = kumpulan.get(muridId) ?? [];
+      senarai.push(rekod);
+      kumpulan.set(muridId, senarai);
+    }
+    return kumpulan;
+  }, [senaraiMurid, rekodBertutur]);
+
+  const muridAktifId = muridDipilihId || senaraiMuridTapis.find((m) => rekodMengikutMurid.has(m.id))?.id;
+  const rekodAktif = modSenarai === 'murid'
+    ? (muridAktifId ? rekodMengikutMurid.get(muridAktifId)?.[0] : undefined)
+    : senaraiTapis.find((r) => r.id === rekodDipilihId) ?? senaraiTapis[0];
 
   useEffect(() => {
     setDrafUlasan(rekodAktif?.maklumBalasCikgu?.ulasan ?? '');
@@ -354,24 +366,18 @@ export function TeacherDashboardPage() {
                   </p>
                 ) : (
                   senaraiMuridTapis.map((m) => {
-                    const rekodMuridIni = rekodBertutur.filter(
-                      (r) =>
-                        (m.emel && r.emelMurid.toLowerCase() === m.emel.toLowerCase()) ||
-                        r.namaMurid.toLowerCase() === m.nama.toLowerCase(),
-                    );
+                    const rekodMuridIni = rekodMengikutMurid.get(m.id) ?? [];
                     const rekodTerkini = rekodMuridIni[0];
-                    const aktif =
-                      (muridDipilihEmel && muridDipilihEmel === m.emel) ||
-                      (rekodTerkini && rekodAktif?.id === rekodTerkini.id);
+                    const aktif = muridAktifId === m.id;
 
                     return (
                       <button
                         key={m.id}
                         type="button"
+                        aria-pressed={aktif}
                         onClick={() => {
-                          setMuridDipilihEmel(m.emel);
-                          if (rekodTerkini) setRekodDipilihId(rekodTerkini.id);
-                          else setRekodDipilihId('__TIADA__');
+                          setMuridDipilihId(m.id);
+                          setRekodDipilihId(rekodTerkini?.id ?? '');
                         }}
                         className={cn(
                           'w-full rounded-2xl border-2 p-3.5 text-left transition',
