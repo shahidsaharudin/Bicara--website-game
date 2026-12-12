@@ -347,10 +347,38 @@ export async function simpanKemajuanSupabase(
    3. Senarai Semua Murid Berdaftar (profiles + student_progress)
    ============================================================ */
 
-/** Sekolah yang dibenarkan oleh polisi Supabase untuk sesi semasa. */
+export interface Sekolah {
+  id: string;
+  nama: string;
+}
+
+/** Semua sekolah yang boleh dipilih dalam Tetapan Profil. */
+export async function muatSenaraiSekolahSupabase(): Promise<Sekolah[]> {
+  const { data, error } = await supabase.from('schools').select('id, nama').order('nama');
+  if (error) throw error;
+  return data ?? [];
+}
+
+/** ID sekolah yang ditetapkan pada profil sesi semasa. */
+export async function muatIdSekolahSendiriSupabase(): Promise<string | null> {
+  const { data: { session } } = await supabase.auth.getSession();
+  const userId = session?.user.id;
+  if (!userId) return null;
+  const { data, error } = await supabase.from('profiles').select('school_id').eq('id', userId).maybeSingle();
+  if (error) throw error;
+  return (data?.school_id as string | null) ?? null;
+}
+
+/** Nama sekolah yang ditetapkan pada profil sesi semasa. */
 export async function muatSekolahAktifSupabase(): Promise<string | null> {
-  const { data, error } = await supabase.from('schools').select('nama').maybeSingle();
-  return error ? null : data?.nama ?? null;
+  try {
+    const schoolId = await muatIdSekolahSendiriSupabase();
+    if (!schoolId) return null;
+    const { data, error } = await supabase.from('schools').select('nama').eq('id', schoolId).maybeSingle();
+    return error ? null : data?.nama ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function muatSenaraiMuridSupabase(): Promise<MuridBerdaftar[]> {

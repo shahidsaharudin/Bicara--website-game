@@ -9,6 +9,9 @@ import {
   Route,
   Routes,
   useLocation,
+  useParams,
+  useSearchParams,
+  Link,
 } from 'react-router-dom';
 import { HomePage } from '@/pages/HomePage';
 import { AuthPage } from '@/pages/AuthPage';
@@ -20,7 +23,8 @@ import { TeacherDashboardPage } from '@/pages/TeacherDashboardPage';
 import { AudioControlWidget } from '@/components/common/AudioControlWidget';
 import { useGameStore } from '@/store/useGameStore';
 import { useTeacherStore } from '@/store/useTeacherStore';
-import { useQuestionBankStore } from '@/store/useQuestionBankStore';
+import { useQuestionBankStore, useSenaraiTema } from '@/store/useQuestionBankStore';
+import { kiraStatusAras, PESAN_ARAS_TERKUNCI, rekodMilikPelajar } from '@/lib/statusAras';
 import { dapatkanSesiSupabase } from '@/lib/supabaseService';
 
 /** Skrol ke atas apabila laluan berubah. */
@@ -36,6 +40,30 @@ function ScrollToTop() {
 function LaluanPermainan({ children }: { children: ReactNode }) {
   const pelajar = useGameStore((s) => s.pelajar);
   if (!pelajar) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+function LaluanAras({ children, kuiz = false }: { children: ReactNode; kuiz?: boolean }) {
+  const { temaId: temaKuiz } = useParams();
+  const [carian] = useSearchParams();
+  const temaSenarai = useSenaraiTema();
+  const { pelajar, sesiAktif, bintang, kuizMarkah } = useGameStore();
+  const rekod = useTeacherStore((s) => s.rekodBertutur);
+  const temaId = kuiz ? temaKuiz : carian.get('tema') ?? sesiAktif?.temaId ?? 'tema-1';
+  const tema = temaSenarai.find((t) => t.id === temaId);
+  const soalanId = carian.get('soalan') ?? (kuiz ? undefined : sesiAktif?.soalanId) ?? tema?.soalan[0]?.id;
+  if (pelajar && tema && soalanId) {
+    const status = kiraStatusAras(tema.soalan, bintang, kuizMarkah, rekod.filter((r) => rekodMilikPelajar(r, pelajar)));
+    if (status.get(soalanId)?.terbuka === false) {
+      return (
+        <main className="grid min-h-screen place-content-center gap-4 bg-parchment p-6 text-center text-ink">
+          <h1 className="font-display text-xl font-extrabold">Aras Terkunci</h1>
+          <p>{PESAN_ARAS_TERKUNCI}</p>
+          <Link to="/peta" className="font-bold text-royal underline">Kembali ke Peta</Link>
+        </main>
+      );
+    }
+  }
   return <>{children}</>;
 }
 
@@ -87,7 +115,10 @@ export default function App() {
             kelas: profil.kelasAtauSekolah,
             emel: profil.emel,
           });
-          await useGameStore.getState().muatKemajuanDariSupabase(profil.id);
+          await Promise.all([
+            useGameStore.getState().muatKemajuanDariSupabase(profil.id),
+            useTeacherStore.getState().muatRekodDariSupabase(),
+          ]);
         }
       } finally {
         if (aktif) setSesiSedia(true);
@@ -129,7 +160,7 @@ export default function App() {
           path="/tema/:temaId/kuiz"
           element={
             <LaluanPermainan>
-              <KuizInteraktifPage />
+              <LaluanAras kuiz><KuizInteraktifPage /></LaluanAras>
             </LaluanPermainan>
           }
         />
@@ -137,7 +168,7 @@ export default function App() {
           path="/permainan"
           element={
             <LaluanPermainan>
-              <PermainanBicaraPage />
+              <LaluanAras><PermainanBicaraPage /></LaluanAras>
             </LaluanPermainan>
           }
         />

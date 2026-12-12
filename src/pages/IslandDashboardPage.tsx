@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, MessageSquareText, Mic, RefreshCw, Star, X } from 'lucide-react';
+import { CheckCircle2, Lock, MessageSquareText, Mic, RefreshCw, Star, X } from 'lucide-react';
 import {
   PetaBicaraDashboard,
   STESEN_PETA,
@@ -17,6 +17,7 @@ import { useTeacherStore } from '@/store/useTeacherStore';
 import { useQuestionBankStore, useSenaraiTema } from '@/store/useQuestionBankStore';
 import { LeaderboardModal } from '@/components/common/LeaderboardModal';
 import { TetapanProfil } from '@/components/common/TetapanProfil';
+import { kiraStatusAras, PESAN_ARAS_TERKUNCI, rekodMilikPelajar, susunSoalanMengikutAras } from '@/lib/statusAras';
 import { cn } from '@/lib/cn';
 import type { RekodUjianBertutur, TemaPulau } from '@/types/bicara';
 
@@ -59,15 +60,10 @@ export function IslandDashboardPage() {
   }, [muatRekodDariSupabase, muatSoalanDariSupabase, muatKemajuanDariSupabase, pelajar?.id]);
 
   // Semua rekod Kuiz Interaktif & Latihan Bertutur milik murid aktif
-  const rekodMurid = useMemo(() => {
-    const emelAktif = (pelajar?.emel ?? '').toLowerCase();
-    const namaAktif = (pelajar?.nama ?? '').toLowerCase();
-    return rekodBertutur.filter(
-      (r) =>
-        (emelAktif && r.emelMurid.toLowerCase() === emelAktif) ||
-        (namaAktif && r.namaMurid.toLowerCase() === namaAktif),
-    );
-  }, [rekodBertutur, pelajar?.emel, pelajar?.nama]);
+  const rekodMurid = useMemo(
+    () => pelajar ? rekodBertutur.filter((r) => rekodMilikPelajar(r, pelajar)) : [],
+    [rekodBertutur, pelajar],
+  );
 
   const senaraiFeedback = useMemo(
     () => rekodMurid.filter((r) => Boolean(r.maklumBalasCikgu)),
@@ -92,58 +88,21 @@ export function IslandDashboardPage() {
     return peta;
   }, [bintang, rekodMurid]);
 
-  const kuizGabung = useMemo(() => {
-    const peta: Record<string, number> = { ...kuizMarkah };
-    for (const r of rekodMurid) {
-      if (r.soalanId && typeof r.markahKuiz === 'number') {
-        peta[r.soalanId] = Math.max(peta[r.soalanId] ?? 0, r.markahKuiz);
-      }
-    }
-    return peta;
-  }, [kuizMarkah, rekodMurid]);
-
-  const soalanSelesai = (soalanId: string) =>
-    (bintangGabung[soalanId] ?? 0) > 0 ||
-    typeof kuizGabung[soalanId] === 'number' ||
-    rekodMurid.some((r) => r.soalanId === soalanId && (r.bintang > 0 || r.markahAkhir > 0 || typeof r.markahKuiz === 'number'));
+  const statusTema = useMemo(() => new Map(senaraiTema.map((tema) => [
+    tema.id, kiraStatusAras(tema.soalan, bintangGabung, kuizMarkah, rekodMurid),
+  ])), [senaraiTema, bintangGabung, kuizMarkah, rekodMurid]);
 
   const totalBintang = jumlahBintang(bintangGabung as Record<string, 0 | 1 | 2 | 3>);
   const istana = istanaTerbuka(bintangGabung as Record<string, 0 | 1 | 2 | 3>);
-
-  // Kira bilangan tema yang telah selesai SEMUA arasnya
-  const temaSelesaiCount = useMemo(
-    () =>
-      senaraiTema.filter(
-        (tema) =>
-          tema.soalan.length > 0 &&
-          tema.soalan.every(
-            (s) =>
-              (bintangGabung[s.id] ?? 0) > 0 ||
-              typeof kuizGabung[s.id] === 'number' ||
-              rekodMurid.some((r) => r.soalanId === s.id && (r.bintang > 0 || r.markahAkhir > 0 || typeof r.markahKuiz === 'number')),
-          ),
-      ).length,
-    [bintangGabung, kuizGabung, rekodMurid, senaraiTema],
+  const bilArasSelesaiTema = (tema: TemaPulau) => tema.soalan.filter((s) => {
+    const info = statusTema.get(tema.id)?.get(s.id);
+    return info?.terbuka && info.selesai;
+  }).length;
+  const temaSelesai = (tema: TemaPulau) => tema.soalan.length > 0 && bilArasSelesaiTema(tema) === tema.soalan.length;
+  const temaSelesaiCount = senaraiTema.filter(temaSelesai).length;
+  const kodAktifSemasa = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'].find((kod) =>
+    senaraiTema.some((t) => t.kodPin === kod && !temaSelesai(t)),
   );
-
-  // Urutan rasmi perkembangan tema: T1 -> T2 -> T3 -> T4 -> T5 -> T6
-  const kodAktifSemasa = useMemo(() => {
-    const urutan = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'];
-    for (const kod of urutan) {
-      const tema = senaraiTema.find((t) => t.kodPin === kod);
-      if (!tema) continue;
-      const semuaArasSelesai =
-        tema.soalan.length > 0 &&
-        tema.soalan.every(
-          (q) =>
-            (bintangGabung[q.id] ?? 0) > 0 ||
-            typeof kuizGabung[q.id] === 'number' ||
-            rekodMurid.some((r) => r.soalanId === q.id && (r.bintang > 0 || r.markahAkhir > 0 || typeof r.markahKuiz === 'number')),
-        );
-      if (!semuaArasSelesai) return kod;
-    }
-    return null; // Semua tema T1-T6 sudah selesai!
-  }, [bintangGabung, kuizGabung, rekodMurid, senaraiTema]);
 
   /** Gabungkan koordinat STESEN_PETA dengan status sebenar dari stor permainan. */
   const stesen = useMemo<StesenPeta[]>(
@@ -163,7 +122,7 @@ export function IslandDashboardPage() {
         if (!tema) return s;
         const bintangTema = tema.soalan.reduce((sum, q) => sum + (bintangGabung[q.id] ?? 0), 0);
         const maksTema = tema.soalan.length * 3;
-        const bilArasSelesai = tema.soalan.filter((q) => soalanSelesai(q.id)).length;
+        const bilArasSelesai = bilArasSelesaiTema(tema);
         const jumlahAras = tema.soalan.length;
 
         let status: StatusStesen = 'terbuka';
@@ -181,7 +140,7 @@ export function IslandDashboardPage() {
 
         return { ...s, status, subtajuk };
       }),
-    [bintangGabung, kuizGabung, rekodMurid, istana, kodAktifSemasa, senaraiTema],
+    [bintangGabung, statusTema, istana, kodAktifSemasa, senaraiTema],
   );
 
   const temaBerkaitan = pinAktif?.temaId
@@ -201,6 +160,7 @@ export function IslandDashboardPage() {
   };
 
   const bukaModul = (tab: ModulTab, soalanId: string, temaId: string) => {
+    if (!statusTema.get(temaId)?.get(soalanId)?.terbuka) return;
     setSesiAktif({ temaId, soalanId });
     if (tab === 'latihan') navigate(`/permainan?tema=${temaId}&soalan=${soalanId}`);
     else navigate(`/tema/${temaId}/${tab}?soalan=${soalanId}`);
@@ -434,8 +394,7 @@ export function IslandDashboardPage() {
           key={temaBerkaitan.id}
           pin={pinAktif}
           tema={temaBerkaitan}
-          bintang={bintangGabung}
-          kuizMarkah={kuizGabung}
+          status={statusTema.get(temaBerkaitan.id)!}
           rekodMurid={rekodMurid}
           onTutup={() => setPinAktif(null)}
           onBukaModul={bukaModul}
@@ -448,46 +407,32 @@ export function IslandDashboardPage() {
 function ModalTema({
   pin,
   tema,
-  bintang,
-  kuizMarkah,
+  status,
   rekodMurid,
   onTutup,
   onBukaModul,
 }: {
   pin: StesenPeta;
   tema: TemaPulau;
-  bintang: Record<string, number>;
-  kuizMarkah: Record<string, number>;
+  status: ReturnType<typeof kiraStatusAras>;
   rekodMurid: RekodUjianBertutur[];
   onTutup: () => void;
   onBukaModul: (tab: ModulTab, soalanId: string, temaId: string) => void;
 }) {
-  const statusAras = (soalanId: string) => {
-    const b = bintang[soalanId] ?? 0;
-    const rekod = rekodMurid.find((r) => r.soalanId === soalanId);
-    const k = kuizMarkah[soalanId] ?? rekod?.markahKuiz;
-    const selesaiBertutur = b > 0 || (rekod?.bintang ?? 0) > 0 || (rekod?.markahAkhir ?? 0) > 0;
-    const selesaiKuiz = typeof k === 'number';
-    return {
-      bintang: Math.max(b, rekod?.bintang ?? 0),
-      markahKuiz: k,
-      selesaiBertutur,
-      selesaiKuiz,
-      selesai: selesaiBertutur || selesaiKuiz,
-    };
-  };
-
   const [soalanDipilihId, setSoalanDipilihId] = useState<string | null>(null);
-  const [tab, setTab] = useState<ModulTab>('latihan');
-  // Ikut kemajuan terkini sehingga pengguna memilih aras sendiri.
-  const soalan = tema.soalan.find((s) => s.id === soalanDipilihId)
-    ?? tema.soalan.find((s) => !statusAras(s.id).selesai)
-    ?? tema.soalan[0];
+  const [tabDipilih, setTab] = useState<ModulTab | null>(null);
+  const [pesan, setPesan] = useState('');
+  const soalanTersusun = susunSoalanMengikutAras(tema.soalan);
+  const terbuka = soalanTersusun.filter((s) => status.get(s.id)?.terbuka);
+  const soalan = terbuka.find((s) => s.id === soalanDipilihId)
+    ?? terbuka.find((s) => !status.get(s.id)?.selesai)
+    ?? terbuka[0];
   if (!soalan) return null;
   const rekodSoalan = rekodMurid.find((r) => r.soalanId === soalan.id);
-  const infoSoalanSemasa = statusAras(soalan.id);
+  const infoSoalanSemasa = status.get(soalan.id)!;
+  const tab = tabDipilih ?? (infoSoalanSemasa.selesaiBertutur && !infoSoalanSemasa.selesaiKuiz ? 'kuiz' : 'latihan');
   const markahKuizSoalan = infoSoalanSemasa.markahKuiz;
-  const bilArasSelesai = tema.soalan.filter((s) => statusAras(s.id).selesai).length;
+  const bilArasSelesai = terbuka.filter((s) => status.get(s.id)?.selesai).length;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs" onClick={onTutup}>
@@ -538,17 +483,28 @@ function ModalTema({
             </span>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-3">
-            {tema.soalan.map((s) => {
-              const info = statusAras(s.id);
+            {soalanTersusun.map((s) => {
+              const info = status.get(s.id)!;
+              const terkunci = !info.terbuka;
               const dipilih = s.id === soalan.id;
               return (
                 <button
                   key={s.id}
                   type="button"
                   aria-pressed={dipilih}
-                  onClick={() => setSoalanDipilihId(s.id)}
+                  aria-disabled={terkunci}
+                  onClick={() => {
+                    if (terkunci) {
+                      setPesan(PESAN_ARAS_TERKUNCI);
+                      return;
+                    }
+                    setPesan('');
+                    setTab(null);
+                    setSoalanDipilihId(s.id);
+                  }}
                   className={cn(
                     'flex flex-col justify-between rounded-2xl border-2 p-3 text-left transition',
+                    terkunci ? 'cursor-not-allowed border-slate-200 bg-slate-100 opacity-60' :
                     info.selesai && dipilih
                       ? 'border-[#0D47A1] bg-emerald-50 ring-2 ring-[#0D47A1]/30 shadow-sm'
                       : info.selesai
@@ -568,7 +524,11 @@ function ModalTema({
                       >
                         {s.labelAras}
                       </span>
-                      {info.selesai ? (
+                      {terkunci ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                          <Lock size={10} /> Terkunci
+                        </span>
+                      ) : info.selesai ? (
                         <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
                           <CheckCircle2 size={10} /> Selesai
                         </span>
@@ -590,12 +550,12 @@ function ModalTema({
                         {'★'.repeat(Math.max(1, info.bintang))} Bertutur
                       </span>
                     )}
-                    {info.selesaiKuiz && (
+                    {typeof info.markahKuiz === 'number' && (
                       <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[#073B8C]">
                         Kuiz {info.markahKuiz}%
                       </span>
                     )}
-                    {!info.selesai && (
+                    {!terkunci && !info.selesaiBertutur && typeof info.markahKuiz !== 'number' && (
                       <span className="font-semibold text-[#3B598A]">Belum dicuba</span>
                     )}
                   </div>
@@ -603,6 +563,8 @@ function ModalTema({
               );
             })}
           </div>
+
+          <p role="status" className={cn('text-xs font-semibold text-amber-800', pesan && 'mt-2')}>{pesan}</p>
 
           {/* Soalan semasa */}
           <div className="mt-4 rounded-2xl border-2 border-[#BFDBFE] bg-white p-4">
@@ -683,7 +645,10 @@ function ModalTema({
 
           <button
             type="button"
-            onClick={() => onBukaModul(tab, soalan.id, tema.id)}
+            disabled={!infoSoalanSemasa.terbuka}
+            onClick={() => {
+              if (infoSoalanSemasa.terbuka) onBukaModul(tab, soalan.id, tema.id);
+            }}
             className="mt-5 w-full rounded-2xl border-2 border-[#F5B727] bg-[#0D47A1] py-3 text-sm font-extrabold text-white shadow-[0_5px_0_#072963] transition hover:bg-[#073B8C]"
           >
             Mula Aktiviti →

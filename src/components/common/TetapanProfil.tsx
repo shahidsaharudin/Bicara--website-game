@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Settings, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { muatSekolahAktifSupabase } from '@/lib/supabaseService';
+import { muatIdSekolahSendiriSupabase, muatSenaraiSekolahSupabase, type Sekolah } from '@/lib/supabaseService';
 
 interface Props {
   userId: string;
@@ -17,8 +17,8 @@ export function TetapanProfil({ userId, emel, nama, kelasAtauPanitia, guru, onSi
   const dialog = useRef<HTMLDialogElement>(null);
   const [namaBaharu, setNamaBaharu] = useState(nama);
   const [kelas, setKelas] = useState(kelasAtauPanitia);
-  const [sekolah, setSekolah] = useState<string | null>(null);
-  const [permohonan, setPermohonan] = useState('');
+  const [senaraiSekolah, setSenaraiSekolah] = useState<Sekolah[]>([]);
+  const [sekolahId, setSekolahId] = useState('');
   const [memuat, setMemuat] = useState(true);
   const [sedia, setSedia] = useState(false);
   const [menyimpan, setMenyimpan] = useState(false);
@@ -35,14 +35,13 @@ export function TetapanProfil({ userId, emel, nama, kelasAtauPanitia, guru, onSi
     let aktif = true;
     void (async () => {
       try {
-        const [profil, sekolahAktif] = await Promise.all([
-          supabase.rpc('bicara_permohonan_sekolah_sendiri'),
-          muatSekolahAktifSupabase(),
+        const [senarai, idSendiri] = await Promise.all([
+          muatSenaraiSekolahSupabase(),
+          muatIdSekolahSendiriSupabase(),
         ]);
         if (!aktif) return;
-        if (profil.error) throw profil.error;
-        setSekolah(sekolahAktif);
-        setPermohonan(profil.data ?? '');
+        setSenaraiSekolah(senarai);
+        setSekolahId(idSendiri ?? '');
         setSedia(true);
       } catch {
         if (aktif) setRalat('Tetapan profil tidak dapat dimuatkan. Tutup dan buka semula untuk mencuba lagi.');
@@ -58,7 +57,6 @@ export function TetapanProfil({ userId, emel, nama, kelasAtauPanitia, guru, onSi
     if (!sedia || menyimpan) return;
     const namaBersih = namaBaharu.trim();
     const kelasBersih = kelas.trim();
-    const sekolahDimohon = permohonan.trim();
     setRalat('');
     setNotis('');
     if (!namaBersih) {
@@ -70,12 +68,11 @@ export function TetapanProfil({ userId, emel, nama, kelasAtauPanitia, guru, onSi
       const { data, error } = await supabase.from('profiles').update({
         nama: namaBersih,
         kelas_atau_sekolah: kelasBersih,
-        requested_school_name: sekolahDimohon || null,
+        school_id: sekolahId || null,
       }).eq('id', userId).select('id').single();
       if (error || !data) throw error;
       onSimpan(namaBersih, kelasBersih);
-      setPermohonan(sekolahDimohon);
-      setNotis(sekolahDimohon ? 'Profil disimpan. Permohonan sekolah menunggu pengesahan pentadbir.' : 'Profil disimpan.');
+      setNotis('Profil disimpan.');
     } catch {
       setRalat('Profil tidak dapat disimpan. Sila cuba lagi.');
     } finally {
@@ -101,9 +98,12 @@ export function TetapanProfil({ userId, emel, nama, kelasAtauPanitia, guru, onSi
         <fieldset disabled={!sedia || menyimpan} className="space-y-3">
           <label className="block text-sm font-semibold">Nama<input className={gayaInput} required maxLength={120} value={namaBaharu} onChange={(e) => setNamaBaharu(e.target.value)} /></label>
           <label className="block text-sm font-semibold">{guru ? 'Panitia' : 'Kelas'}<input className={gayaInput} maxLength={120} value={kelas} onChange={(e) => setKelas(e.target.value)} /></label>
-          <p className="text-sm">Sekolah disahkan <strong>{memuat ? 'Memuatkan…' : sekolah ?? 'Belum ditetapkan'}</strong></p>
-          <label className="block text-sm font-semibold">Nama sekolah dimohon<input className={gayaInput} maxLength={150} value={permohonan} onChange={(e) => setPermohonan(e.target.value)} /></label>
-          <p className="text-xs text-ink-soft">Pentadbir perlu mengesahkan sekolah sebelum akses rekod berubah. Kosongkan nama sekolah dan simpan untuk menarik balik permohonan.</p>
+          <label className="block text-sm font-semibold">Sekolah
+            <select className={gayaInput} value={sekolahId} onChange={(e) => setSekolahId(e.target.value)}>
+              <option value="">{memuat ? 'Memuatkan…' : 'Belum ditetapkan'}</option>
+              {senaraiSekolah.map((s) => <option key={s.id} value={s.id}>{s.nama}</option>)}
+            </select>
+          </label>
         </fieldset>
         {ralat && <p role="alert" className="text-sm font-semibold text-red-800">{ralat}</p>}
         {notis && <p role="status" className="text-sm font-semibold text-emerald-800">{notis}</p>}
