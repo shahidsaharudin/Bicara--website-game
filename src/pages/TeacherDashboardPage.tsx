@@ -20,6 +20,7 @@ import {
   Mic,
   RefreshCw,
   Search,
+  Settings,
   Send,
   Star,
   Trophy,
@@ -33,6 +34,7 @@ import { UrusSoalanPanel } from '@/components/teacher/UrusSoalanPanel';
 import { formulaByKod, URUTAN_LANGKAH } from '@/data/bicaraData';
 import { speakCalon } from '@/engines/voice/ttsSimulator';
 import { soundManager } from '@/engines/audio/soundManager';
+import { TetapanProfil } from '@/components/common/TetapanProfil';
 import { cn } from '@/lib/cn';
 import type { RekodUjianBertutur } from '@/types/bicara';
 
@@ -50,6 +52,7 @@ const ULASAN_PANTAS = [
 export function TeacherDashboardPage() {
   const navigate = useNavigate();
   const cikgu = useTeacherStore((s) => s.cikgu);
+  const sekolahAktif = useTeacherStore((s) => s.sekolahAktif);
   const senaraiMurid = useTeacherStore((s) => s.senaraiMurid);
   const rekodBertutur = useTeacherStore((s) => s.rekodBertutur);
   const sedangMuat = useTeacherStore((s) => s.sedangMuat);
@@ -81,6 +84,7 @@ export function TeacherDashboardPage() {
   const [rekodDipilihId, setRekodDipilihId] = useState<string>(rekodBertutur[0]?.id ?? '');
   const [drafUlasan, setDrafUlasan] = useState('');
   const [notisHantar, setNotisHantar] = useState(false);
+  const [bukaProfil, setBukaProfil] = useState(false);
   const [bukaLeaderboard, setBukaLeaderboard] = useState(false);
 
   const senaraiMuridTapis = useMemo(() => {
@@ -203,11 +207,20 @@ export function TeacherDashboardPage() {
             >
               <Trophy size={14} /> Leaderboard
             </button>
-            {cikgu && (
-              <div className="hidden text-right sm:block">
-                <p className="text-xs font-extrabold text-white">{cikgu.nama}</p>
-                <p className="text-[11px] text-gold-soft/90">{cikgu.sekolah}</p>
-              </div>
+            {cikgu?.id && (
+              <button
+                type="button"
+                onClick={() => setBukaProfil(true)}
+                aria-label="Tetapan Profil"
+                title="Tetapan Profil"
+                className="flex items-center gap-2 rounded-xl border border-gold/60 bg-white/10 px-3 py-2 hover:bg-white/20"
+              >
+                <Settings size={16} className="shrink-0 text-gold-soft" />
+                <span className="hidden min-w-0 max-w-40 text-left sm:block">
+                  <span className="block truncate text-xs font-extrabold text-white">{cikgu.nama}</span>
+                  <span className="block truncate text-[11px] text-gold-soft/90">{sekolahAktif ?? 'Sekolah belum ditetapkan'}</span>
+                </span>
+              </button>
             )}
             <button
               type="button"
@@ -279,6 +292,12 @@ export function TeacherDashboardPage() {
           </div>
         )}
 
+        {!sedangMuat && !sekolahAktif && (
+          <p role="status" className="mb-4 rounded-xl border border-gold bg-white p-4 text-sm font-semibold text-ink">
+            Sekolah belum ditetapkan. Buka Tetapan Profil untuk menghantar permohonan kepada pentadbir.
+          </p>
+        )}
+
         {/* 4 Kad Statistik Utama */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
@@ -308,7 +327,7 @@ export function TeacherDashboardPage() {
           <div className="flex flex-col rounded-3xl border-2 border-parchment-border bg-white p-4 shadow-sm lg:col-span-5">
             <div className="flex items-center justify-between gap-2 pb-3">
               <h2 className="font-display text-lg font-extrabold text-ink">
-                {modSenarai === 'murid' ? 'Semua Murid Berdaftar' : 'Senarai Markah & Ujian'}
+                {modSenarai === 'murid' ? 'Murid Sekolah Anda' : 'Senarai Markah & Ujian'}
               </h2>
               <span className="rounded-full bg-parchment px-2.5 py-0.5 text-xs font-bold text-adventure">
                 {modSenarai === 'murid' ? `${senaraiMuridTapis.length} murid` : `${senaraiTapis.length} rekod`}
@@ -327,7 +346,7 @@ export function TeacherDashboardPage() {
                     : 'text-ink-soft hover:text-ink',
                 )}
               >
-                👥 Semua Murid ({senaraiMurid.length})
+                👥 Murid Sekolah ({senaraiMurid.length})
               </button>
               <button
                 type="button"
@@ -738,6 +757,26 @@ export function TeacherDashboardPage() {
           </>
         )}
       </main>
+
+      {bukaProfil && cikgu?.id && (
+        <TetapanProfil
+          key={cikgu.id}
+          userId={cikgu.id}
+          emel={cikgu.emel}
+          nama={cikgu.nama}
+          kelasAtauPanitia={cikgu.sekolah}
+          guru
+          onSimpan={(nama, panitia) => useTeacherStore.setState((state) => (
+            state.cikgu && state.cikgu.id === cikgu.id
+              ? { cikgu: { ...state.cikgu, nama, sekolah: panitia }, sedangMuat: false }
+              : state
+          ))}
+          onTutup={() => {
+            setBukaProfil(false);
+            void muatRekodDariSupabase();
+          }}
+        />
+      )}
 
       {bukaLeaderboard && (
         <LeaderboardModal

@@ -12,7 +12,7 @@
  *   ialah PUSAT kad, bukan penjuru kiri atas.
  * ▸ Jika anda ganti imej latar, kemas kini `NISBAH_PETA` (lebar / tinggi).
  */
-import { Compass, Lock, LogOut, MessageSquareText, Play, Star, Trophy } from 'lucide-react';
+import { Compass, Lock, LogOut, MessageSquareText, Play, Settings, Star, Trophy } from 'lucide-react';
 import { soundManager } from '@/engines/audio/soundManager';
 import { cn } from '@/lib/cn';
 
@@ -190,6 +190,7 @@ interface PetaBicaraDashboardProps {
   onPilihStesen?: (stesen: StesenPeta) => void;
   /** Pilihan: tindakan log keluar (butang kecil pada kad profil) */
   onKeluar?: () => void;
+  onBukaProfil?: () => void;
   /** Pilihan: bilangan maklum balas cikgu belum dibaca & pengendali buka modal */
   bilFeedbackBelumBaca?: number;
   onBukaFeedback?: () => void;
@@ -204,6 +205,7 @@ export function PetaBicaraDashboard({
   imejLatar = '/island-map-v3.jpg',
   onPilihStesen,
   onKeluar,
+  onBukaProfil,
   bilFeedbackBelumBaca = 0,
   onBukaFeedback,
   onBukaLeaderboard,
@@ -332,6 +334,17 @@ export function PetaBicaraDashboard({
               <p className="text-[11px] font-semibold text-[#BFDBFE]">{pelajar.kelas}</p>
             </div>
             <Compass size={22} className="ml-1 shrink-0 text-[#FFD84D]" />
+            {onBukaProfil && (
+              <button
+                type="button"
+                onClick={onBukaProfil}
+                aria-label="Tetapan Profil"
+                title="Tetapan Profil"
+                className="rounded-lg p-2 text-white hover:bg-white/20"
+              >
+                <Settings size={17} />
+              </button>
+            )}
             {onKeluar && (
               <button
                 type="button"

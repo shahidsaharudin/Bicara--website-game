@@ -16,6 +16,7 @@ import { istanaTerbuka, jumlahBintang, useGameStore } from '@/store/useGameStore
 import { useTeacherStore } from '@/store/useTeacherStore';
 import { useQuestionBankStore, useSenaraiTema } from '@/store/useQuestionBankStore';
 import { LeaderboardModal } from '@/components/common/LeaderboardModal';
+import { TetapanProfil } from '@/components/common/TetapanProfil';
 import { cn } from '@/lib/cn';
 import type { RekodUjianBertutur, TemaPulau } from '@/types/bicara';
 
@@ -39,6 +40,7 @@ export function IslandDashboardPage() {
   const setSesiAktif = useGameStore((s) => s.setSesiAktif);
   const logKeluar = useGameStore((s) => s.logKeluar);
   const [pinAktif, setPinAktif] = useState<StesenPeta | null>(null);
+  const [bukaProfil, setBukaProfil] = useState(false);
   const [bukaFeedback, setBukaFeedback] = useState(false);
   const [bukaLeaderboard, setBukaLeaderboard] = useState(false);
   const [tutupKadRingkas, setTutupKadRingkas] = useState(false);
@@ -228,6 +230,7 @@ export function IslandDashboardPage() {
           setBukaFeedback(true);
           if (pelajar?.emel) void tandaSemuaDibaca(pelajar.emel);
         }}
+        onBukaProfil={pelajar?.id ? () => setBukaProfil(true) : undefined}
         onKeluar={() => {
           logKeluar();
           navigate('/');
@@ -406,6 +409,22 @@ export function IslandDashboardPage() {
           sedangMuat={sedangMuatRekod}
           onMuatSemula={() => void muatRekodDariSupabase()}
           onTutup={() => setBukaLeaderboard(false)}
+        />
+      )}
+
+      {bukaProfil && pelajar?.id && (
+        <TetapanProfil
+          key={pelajar.id}
+          userId={pelajar.id}
+          emel={pelajar.emel}
+          nama={pelajar.nama}
+          kelasAtauPanitia={pelajar.kelas}
+          onSimpan={(nama, kelas) => useGameStore.setState((state) => (
+            state.pelajar && state.pelajar.id === pelajar.id
+              ? { pelajar: { ...state.pelajar, nama, kelas } }
+              : state
+          ))}
+          onTutup={() => setBukaProfil(false)}
         />
       )}
 

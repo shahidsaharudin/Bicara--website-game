@@ -5,10 +5,12 @@
 import { create } from 'zustand';
 import { bilanganOutbox, selakOutbox, tambahOutbox } from '@/lib/outboxRekod';
 import {
+  dapatkanUserIdAktif,
   hantarMaklumBalasSupabase,
   logKeluarSupabase,
   muatSemuaRekodBertuturSupabase,
   muatSenaraiMuridSupabase,
+  muatSekolahAktifSupabase,
   simpanMarkahKuizKeRekodSupabase,
   simpanRekodBertuturSupabase,
   tandaSemuaDibacaSupabase,
@@ -83,6 +85,7 @@ interface SimpanKuizInput {
 
 interface TeacherState {
   cikgu: CikguProfile | null;
+  sekolahAktif: string | null;
   senaraiMurid: MuridBerdaftar[];
   rekodBertutur: RekodUjianBertutur[];
   sedangMuat: boolean;
@@ -99,39 +102,52 @@ interface TeacherState {
   tandaSemuaDibaca: (emelMurid: string) => Promise<void>;
 }
 
-export const useTeacherStore = create<TeacherState>()((set) => ({
+export const useTeacherStore = create<TeacherState>()((set, get) => ({
   cikgu: null,
+  sekolahAktif: null,
   senaraiMurid: [],
   rekodBertutur: [],
   sedangMuat: false,
   ralatSimpan: null,
   bilanganTertunda: 0,
 
-  logMasukCikgu: (profil) => set({ cikgu: profil }),
+  logMasukCikgu: (profil) => set({ cikgu: profil, sekolahAktif: null, rekodBertutur: [], senaraiMurid: [], sedangMuat: false, ralatSimpan: null, bilanganTertunda: 0 }),
 
   logKeluarCikgu: () => {
     void logKeluarSupabase();
-    set({ cikgu: null });
+    set({ cikgu: null, sekolahAktif: null, rekodBertutur: [], senaraiMurid: [], sedangMuat: false });
   },
 
   muatRekodDariSupabase: async () => {
+    if (get().sedangMuat) return;
+    const { cikgu } = get();
     set({ sedangMuat: true });
-    // Cuba hantar dahulu sebarang rekod yang tertunda sebelum memuat data terbaharu
     try {
-      await selakOutbox();
+      const sekolah = cikgu ? await muatSekolahAktifSupabase() : null;
+      if (get().cikgu !== cikgu) return;
+      if (cikgu && !sekolah) {
+        set({ sekolahAktif: null, rekodBertutur: [], senaraiMurid: [] });
+        return;
+      }
+      const muridId = cikgu ? null : await dapatkanUserIdAktif();
+      if (!cikgu) await selakOutbox(muridId);
+      if (get().cikgu !== cikgu) return;
+      const [rekod, murid] = await Promise.all([
+        muatSemuaRekodBertuturSupabase(),
+        cikgu ? muatSenaraiMuridSupabase() : Promise.resolve([]),
+      ]);
+      if (get().cikgu !== cikgu) return;
+      set({
+        sekolahAktif: sekolah,
+        rekodBertutur: rekod,
+        senaraiMurid: murid,
+        bilanganTertunda: bilanganOutbox(muridId),
+      });
     } catch {
-      /* abaikan — akan dicuba lagi kemudian */
+      if (get().cikgu === cikgu) set({ sekolahAktif: null, rekodBertutur: [], senaraiMurid: [] });
+    } finally {
+      if (get().cikgu === cikgu) set({ sedangMuat: false });
     }
-    const [rekod, murid] = await Promise.all([
-      muatSemuaRekodBertuturSupabase(),
-      muatSenaraiMuridSupabase(),
-    ]);
-    set({
-      rekodBertutur: rekod,
-      senaraiMurid: murid,
-      sedangMuat: false,
-      bilanganTertunda: bilanganOutbox(),
-    });
   },
 
   simpanRekodBertutur: async (input) => {
@@ -148,7 +164,7 @@ export const useTeacherStore = create<TeacherState>()((set) => ({
     tambahOutbox({ jenis: 'bertutur', userId: userId ?? null, data, dicipta: new Date().toISOString() });
     set((state) => ({
       ralatSimpan: ralat ?? 'Rekod disimpan setempat dan akan dihantar semula secara automatik.',
-      bilanganTertunda: bilanganOutbox(),
+      bilanganTertunda: bilanganOutbox(userId ?? null),
       rekodBertutur: [ciptaRekodTempatan(input), ...state.rekodBertutur],
     }));
   },
@@ -166,7 +182,7 @@ export const useTeacherStore = create<TeacherState>()((set) => ({
     tambahOutbox({ jenis: 'kuiz', userId: userId ?? null, data, dicipta: new Date().toISOString() });
     set({
       ralatSimpan: ralat ?? 'Markah kuiz disimpan setempat dan akan dihantar semula secara automatik.',
-      bilanganTertunda: bilanganOutbox(),
+      bilanganTertunda: bilanganOutbox(userId ?? null),
     });
   },
 

@@ -347,6 +347,12 @@ export async function simpanKemajuanSupabase(
    3. Senarai Semua Murid Berdaftar (profiles + student_progress)
    ============================================================ */
 
+/** Sekolah yang dibenarkan oleh polisi Supabase untuk sesi semasa. */
+export async function muatSekolahAktifSupabase(): Promise<string | null> {
+  const { data, error } = await supabase.from('schools').select('nama').maybeSingle();
+  return error ? null : data?.nama ?? null;
+}
+
 export async function muatSenaraiMuridSupabase(): Promise<MuridBerdaftar[]> {
   const [{ data: profilData }, { data: progressData }] = await Promise.all([
     supabase
@@ -438,15 +444,15 @@ export async function dapatkanUserIdAktif(): Promise<string | null> {
   return sesi.session?.user?.id ?? null;
 }
 
-/** Cari rekod sedia ada bagi (emel_murid, soalan_id) — elak ralat multiple-rows. */
+/** Cari rekod sedia ada bagi (user_id, soalan_id) — elak ralat multiple-rows. */
 async function cariRekodSediaAda(
-  emelMurid: string,
+  userId: string,
   soalanId: string,
 ): Promise<{ id: string; markah_kuiz: number | null } | null> {
   const { data } = await supabase
     .from('speaking_submissions')
     .select('id, markah_kuiz')
-    .eq('emel_murid', emelMurid)
+    .eq('user_id', userId)
     .eq('soalan_id', soalanId)
     .order('created_at', { ascending: false })
     .limit(1);
@@ -476,7 +482,7 @@ export async function simpanRekodBertuturSupabase(
     return { rekod: null, ralat };
   }
 
-  const sediaAda = await cariRekodSediaAda(input.emelMurid, input.soalanId);
+  const sediaAda = await cariRekodSediaAda(uid, input.soalanId);
   const kuizGabung = input.markahKuiz ?? sediaAda?.markah_kuiz ?? null;
 
   if (sediaAda?.id) {
@@ -597,7 +603,7 @@ export async function simpanMarkahKuizKeRekodSupabase(
     return { rekod: null, ralat };
   }
 
-  const sediaAda = await cariRekodSediaAda(input.emelMurid, input.soalanId);
+  const sediaAda = await cariRekodSediaAda(uid, input.soalanId);
   const kuizTertinggi = Math.max(Number(sediaAda?.markah_kuiz ?? 0), input.markahKuiz);
 
   if (sediaAda?.id) {

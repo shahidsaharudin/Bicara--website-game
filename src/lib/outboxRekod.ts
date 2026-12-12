@@ -2,10 +2,11 @@
  * outboxRekod.ts — Baris gilir setempat (localStorage) untuk rekod Ujian Bertutur &
  * Kuiz Interaktif yang GAGAL disimpan ke Supabase (offline, RLS, sesi luput).
  *
- * Rekod tidak pernah hilang: ia dicuba semula secara automatik apabila murid atau
- * cikgu memuat semula data (lihat `muatRekodDariSupabase` dalam useTeacherStore).
+ * Rekod tidak pernah hilang: ia dicuba semula secara automatik apabila murid
+ * memuat semula data (lihat `muatRekodDariSupabase` dalam useTeacherStore).
  */
 import {
+  dapatkanUserIdAktif,
   simpanMarkahKuizKeRekodSupabase,
   simpanRekodBertuturSupabase,
   type InputRekodBertutur,
@@ -40,8 +41,8 @@ function tulis(senarai: EntriOutbox[]): void {
 }
 
 /** Bilangan rekod yang masih menunggu untuk dihantar. */
-export function bilanganOutbox(): number {
-  return baca().length;
+export function bilanganOutbox(userId: string | null): number {
+  return userId ? baca().filter((entri) => entri.userId === userId).length : 0;
 }
 
 /**
@@ -57,15 +58,16 @@ export function tambahOutbox(entri: EntriOutbox): void {
 }
 
 /**
- * Cuba hantar semua rekod tertunda ke Supabase.
+ * Cuba hantar rekod tertunda milik murid aktif ke Supabase.
  * @returns bilangan rekod yang berjaya dihantar.
  */
-export async function selakOutbox(): Promise<number> {
-  const senarai = baca();
+export async function selakOutbox(userId: string | null): Promise<number> {
+  if (!userId || userId !== await dapatkanUserIdAktif()) return 0;
+  const senarai = baca().filter((entri) => entri.userId === userId);
   if (senarai.length === 0) return 0;
 
-  const gagal: EntriOutbox[] = [];
-  let berjaya = 0;
+  const dihantar = new Set<string>();
+  const kunci = (entri: EntriOutbox) => JSON.stringify(entri);
 
   for (const entri of senarai) {
     try {
@@ -73,13 +75,12 @@ export async function selakOutbox(): Promise<number> {
         entri.jenis === 'bertutur'
           ? await simpanRekodBertuturSupabase(entri.userId, entri.data)
           : await simpanMarkahKuizKeRekodSupabase(entri.userId, entri.data as InputRekodKuiz);
-      if (hasil.rekod) berjaya += 1;
-      else gagal.push(entri);
+      if (hasil.rekod) dihantar.add(kunci(entri));
     } catch {
-      gagal.push(entri);
+      // Kekalkan rekod yang gagal untuk cubaan seterusnya.
     }
   }
 
-  tulis(gagal);
-  return berjaya;
+  tulis(baca().filter((entri) => !dihantar.has(kunci(entri))));
+  return dihantar.size;
 }
