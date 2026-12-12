@@ -54,6 +54,16 @@ export function HomePage() {
             berasaskan pengesanan suara.
           </p>
 
+          <a
+            href="https://bicara-website-new.netlify.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl border border-gold-soft bg-gold px-5 py-3 text-sm font-extrabold text-royal-night shadow transition hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-royal"
+          >
+            Buka Portal BICARA <span aria-hidden="true">↗</span>
+            <span className="sr-only"> (dibuka dalam tab baharu)</span>
+          </a>
+
           <dl className="mt-8 grid grid-cols-3 gap-4">
             {[
               { nilai: '6', label: 'Tema Kurikulum' },
